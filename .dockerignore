@@ -1,0 +1,10 @@
+.git
+.github
+bin
+docs
+*.md
+.env
+.env.*
+pool.txt
+coverage.out
+rust/cfsolve/target

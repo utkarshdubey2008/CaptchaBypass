@@ -1,0 +1,24 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+#
+# The service is a single static binary behind a Dockerfile, so a deploy is a
+# build and a restart. No browser, no model download, no disk.
+services:
+  - type: web
+    name: captchabypass
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    region: oregon
+    healthCheckPath: /healthz
+    autoDeploy: true
+    numInstances: 1
+    envVars:
+      - key: CFBYPASS_KEY
+        generateValue: true
+      - key: ADDR
+        value: 0.0.0.0:8077
+      - key: FC_WORKERS
+        value: 2
+      - key: CFBYPASS_POOL
+        sync: false

@@ -1,0 +1,72 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] — 2026-12-12
+
+First release.
+
+### Added
+
+- Ten families: reCAPTCHA (v2, v3, invisible, enterprise), hCaptcha (including
+  enterprise), ALTCHA, Friendly Captcha, Yandex SmartCaptcha, MTCaptcha, AWS WAF
+  (challenge and verify branches), Cloudflare Turnstile, Cloudflare clearance and
+  image captchas.
+- Native Cloudflare engine in `rust/cfsolve`: the challenge program is
+  deobfuscated and interpreted against an embedded Safari profile, so Turnstile
+  and clearance are answered without a renderer. Built by `make rust`.
+- Image captcha family: a CTC reader (`cfvision`, the ddddocr common model),
+  five preprocessing variants, four page-segmentation modes and
+  connected-component glyph segmentation over tesseract. The neural reading wins
+  when it fits the caller's alphabet and length.
+- Interactive fallback for reCAPTCHA and hCaptcha: Chromium over CDP, tile-grid
+  classification through the ONNX tile model, and CLIP prompt ensembling for the
+  hCaptcha canvas. Both fall back to the HTTP paths first and only launch a
+  browser when a token is demanded.
+- One static Go binary, no cgo. Two helper processes are optional and launched
+  on demand: the Cloudflare engine and the vision sidecar. Model files and
+  Chromium are fetched the first time a path needs them, never at build time.
+- Chrome-fingerprinted TLS through uTLS on every provider request, with a fresh
+  ClientHello spec per connection and ALPN pinned to `http/1.1`.
+- Cached connection pools per (proxy, user agent); a solve pays one handshake.
+- Proxy pool accepting every common vendor spelling, rotating per request, with
+  per-request selection through the `proxy` parameter.
+- Single JSON envelope across every route. `challenge_required` is a first-class
+  outcome and always HTTP 200; no credential is ever reported that the provider
+  did not grant.
+- Synchronous solve routes in both GET and POST form, short spellings included,
+  plus an asynchronous task queue with a poll route pruned hourly.
+- API reference and landing page embedded in the binary, served at `/docs` and
+  `/`.
+- 60 unit tests pinning the wire encoding of every family, the image pipeline,
+  the Turnstile staging decision, the proxy parser, the envelope contract, the
+  registry and the HTTP surface. None of them touch the network.
+- Multi-stage Dockerfile: the engine is compiled in a Rust stage, the service in
+  a Go stage, and the runtime is `debian:bookworm-slim` with tesseract and a CA
+  bundle, running as an unprivileged user.
+- Compose stack, GitLab CI, `render.yaml`, and a `-healthcheck` flag so a
+  container runtime needs no shell inside the image.
+- `/health` reports the resolved engine path and whether tesseract was found.
+- `not_challenged` status on the clearance route: the origin served the page
+  directly, so the response says no cookie was needed.
+- Engine tooling routes: `/deobfuscate`, `/prepare`, `/first-payload`,
+  `/capture/start`, `/capture/stop`, and `/api/artifacts/{path}`. One artifact
+  directory, served back over HTTP, with path escapes rejected.
+- `capture-proxy` ships beside the engine binary; `CFSOLVE_CAPTURE_BIN`
+  overrides the path.
+- `scripts/install.sh`: system packages, Go 1.26, Rust, tesseract, then both
+  builds.
+- `docs/OCR.md`: preprocessing pipeline, measured accuracy, and the retry math.
+
+### Notes
+
+- reCAPTCHA and hCaptcha image grids are still reported as `challenge_required`:
+  classifying them needs a vision model, and inventing an answer is worse than
+  saying so.
+- Yandex SmartCaptcha is implemented and returns an honest failure without a
+  live sitekey; no public test key exists outside its own widget origin.
+
+[1.0.0]: https://github.com/utkarshdubey2008/CaptchaBypass/releases/tag/v1.0.0

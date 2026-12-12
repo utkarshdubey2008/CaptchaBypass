@@ -1,0 +1,43 @@
+name: Feature request
+description: A new family, a protocol detail, or an operational improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This project only ships families that can be answered over plain HTTPS.
+        If the proposal needs a rendering browser, say so up front — it will be
+        declined politely and immediately.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve
+      description: The situation, not the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+      description: Endpoints, parameters, encodings. Captures welcome, with secrets stripped.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: browserless
+    attributes:
+      label: Can this be answered without a browser
+      options:
+        - "Yes — pure HTTP exchange"
+        - "No — needs rendering"
+        - "Not sure yet"
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: A capture, a public widget, a demo key, or a link to the provider documentation.

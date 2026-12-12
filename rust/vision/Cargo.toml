@@ -1,0 +1,26 @@
+[package]
+name = "cfvision"
+version = "1.0.0"
+edition = "2021"
+description = "Vision sidecar for captchabypass: tile classifier, CLIP embeddings, OCR"
+license = "MIT"
+
+[[bin]]
+name = "cfvision"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+ort = { version = "=2.0.0-rc.10", default-features = false, features = ["std", "ndarray", "load-dynamic"] }
+ndarray = "0.16"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+regex = "1"
+
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 8
+strip = "debuginfo"

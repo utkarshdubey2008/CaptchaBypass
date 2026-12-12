@@ -1,0 +1,15 @@
+# One proxy per line, in any of the accepted spellings.
+# Copy to pool.txt (git-ignored) or paste the same list into CFBYPASS_POOL.
+#
+# host:port
+198.51.100.24:8080
+#
+# host:port:user:pass  (the usual pasted vendor line)
+203.0.113.9:3128:user:pass
+#
+# scheme://user:pass@host:port
+http://user:pass@198.51.100.25:8080
+#
+# SOCKS5, with and without credentials
+socks5://198.51.100.26:1080
+socks5://198.51.100.27:1080:user:pass

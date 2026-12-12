@@ -1,0 +1,1403 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>CAPTCHABYPASS &mdash; API Reference</title>
+<meta name="description" content="CAPTCHABYPASS API reference: reCAPTCHA, hCaptcha, AWS WAF, ALTCHA, Friendly Captcha, Yandex SmartCaptcha and MTCaptcha over plain HTTPS.">
+<style>
+:root{
+  --ink:#0b1220; --fg:#111827; --muted:#667085; --muted-2:#8a94a6;
+  --line:#e6e9ef; --line-soft:#eff2f6;
+  --bg:#ffffff; --soft:#fbfcfd; --soft-2:#f6f8fa;
+  --accent:#1d4ed8; --accent-ink:#153a9b; --accent-soft:#eef2ff;
+  --ok:#047857; --ok-soft:#ecfdf5;
+  --warn:#b45309; --warn-soft:#fffbeb;
+  --code-bg:#0d1117; --code-frame:#1b2430; --code-fg:#e6edf3; --code-dim:#7d8794;
+  --radius:10px;
+  --shadow-1:0 1px 2px rgba(16,24,40,.05);
+  --shadow-2:0 4px 16px rgba(16,24,40,.07);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;
+  font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%}
+::selection{background:#dbe6fe;color:var(--ink)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);
+  border-bottom:1px solid var(--line)}
+.top .inner{display:flex;align-items:center;gap:14px;height:58px;max-width:1500px;margin:0 auto;padding:0 24px}
+.wordmark{font-weight:800;font-size:14.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.top .tag{font-size:12px;color:var(--muted);padding-left:14px;border-left:1px solid var(--line)}
+.top .nav-r{margin-left:auto;display:flex;align-items:center;gap:2px}
+.top .nav-r a{font-size:13px;color:#344054;padding:7px 11px;border-radius:7px}
+.top .nav-r a:hover{background:var(--soft-2);text-decoration:none}
+.top .nav-r a.cta{background:var(--ink);color:#fff;font-weight:600;margin-left:6px}
+.top .nav-r a.cta:hover{background:#111b2e}
+
+/* ---------- frame ---------- */
+.layout{display:grid;grid-template-columns:278px minmax(0,1fr);min-height:calc(100vh - 59px)}
+
+/* ---------- sidebar ---------- */
+aside{position:sticky;top:59px;height:calc(100vh - 59px);overflow-y:auto;
+  border-right:1px solid var(--line);background:var(--soft);padding:14px 14px 48px}
+aside::-webkit-scrollbar{width:10px}
+aside::-webkit-scrollbar-thumb{background:#dfe4ec;border-radius:8px;border:3px solid var(--soft)}
+nav .group{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted-2);margin:20px 8px 7px}
+nav .group:first-child{margin-top:8px}
+nav a{display:block;font-size:13.5px;color:#344054;padding:6px 10px;border-radius:7px;
+  transition:background .14s ease,color .14s ease}
+nav a:hover{background:var(--soft-2);color:var(--ink);text-decoration:none}
+nav a.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+#tocwrap{border:0;margin:0}
+#tocwrap>summary{display:none}
+
+/* ---------- main ---------- */
+main{padding:40px 56px 112px;max-width:940px;min-width:0}
+.hero{padding:2px 0 4px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.028em;font-weight:750;color:var(--ink);
+  margin:12px 0 12px}
+h2{font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-.02em;color:var(--ink);
+  margin:54px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line);scroll-margin-top:80px}
+h3{font-size:15.5px;font-weight:650;letter-spacing:-.005em;color:var(--ink);margin:26px 0 8px}
+p{margin:10px 0;overflow-wrap:anywhere}
+ul,ol{margin:10px 0 14px;padding-left:22px}
+li{margin:5px 0}
+.lead{font-size:16.5px;line-height:1.62;color:var(--muted);margin:0;max-width:70ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 6px}
+.btn{display:inline-flex;align-items:center;font-size:13.5px;font-weight:600;padding:9px 15px;
+  border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--fg);
+  box-shadow:var(--shadow-1);transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.btn:hover{text-decoration:none;border-color:#cbd5e1;transform:translateY(-1px);box-shadow:var(--shadow-2)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#111b2e;border-color:#111b2e}
+
+/* anchor affordance on headings */
+.anchor{margin-left:10px;color:var(--muted-2);font-weight:400;font-size:.85em;opacity:0;
+  transition:opacity .14s ease;text-decoration:none}
+h2:hover .anchor,h2:focus-within .anchor{opacity:1}
+.anchor:hover{color:var(--accent);text-decoration:none}
+
+/* ---------- code ---------- */
+code{font:12.5px/1.55 var(--mono);background:#f4f6f9;border:1px solid var(--line);
+  border-radius:5px;padding:1.5px 5px;color:#0f172a;overflow-wrap:anywhere}
+pre{position:relative;background:var(--code-bg);border:1px solid var(--code-frame);
+  border-radius:var(--radius);padding:36px 18px 16px;margin:12px 0 20px;overflow-x:auto;
+  box-shadow:var(--shadow-2);-webkit-overflow-scrolling:touch}
+pre code{background:none;border:0;padding:0;color:var(--code-fg);font-size:12.5px;line-height:1.65;
+  white-space:pre;overflow-wrap:normal}
+pre[data-lang]::before{content:attr(data-lang);position:absolute;top:10px;left:18px;
+  font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--code-dim)}
+.copy{position:absolute;top:7px;right:8px;font:600 10.5px/1 var(--mono);letter-spacing:.06em;
+  text-transform:uppercase;color:#9aa4b2;background:#161b22;border:1px solid #2b3441;
+  border-radius:6px;padding:6px 9px;cursor:pointer;transition:.14s}
+.copy:hover{color:#e6edf3;border-color:#3d4a5c;background:#1c242e}
+.copy.done{color:#7ee2b8;border-color:#2f6b52}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff;
+  margin:12px 0 20px;box-shadow:var(--shadow-1);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;margin:0;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line-soft);
+  overflow-wrap:anywhere}
+th{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  background:var(--soft-2);border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fcfdff}
+td code{white-space:nowrap}
+
+/* ---------- chips ---------- */
+.pill{display:inline-block;font:600 10.5px/1.7 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  padding:1px 7px;border-radius:6px;margin-left:6px;vertical-align:3px;border:1px solid transparent}
+.pill.get{background:#eff6ff;color:#1e40af;border-color:#dbe6fe}
+.pill.post{background:var(--ok-soft);color:var(--ok);border-color:#c7f0dd}
+.pill.pub{background:var(--warn-soft);color:var(--warn);border-color:#fde9c3}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--accent);background:#f7f9ff;padding:13px 17px;
+  border-radius:0 var(--radius) var(--radius) 0;margin:16px 0;font-size:14.3px}
+.callout.warn{border-color:#f0b429;background:#fffdf5}
+.callout strong{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;margin-bottom:5px;color:var(--accent-ink)}
+.callout.warn strong{color:#92400e}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);
+  font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
+
+/* ---------- tablet ---------- */
+@media(max-width:1120px){
+  .layout{grid-template-columns:236px minmax(0,1fr)}
+  main{padding:34px 34px 96px}
+}
+
+/* ---------- phone ---------- */
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);
+    padding:14px 16px 12px}
+  #tocwrap>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+    font-size:13px;font-weight:600;color:#25324a;list-style:none;padding:9px 12px;
+    border:1px solid var(--line);border-radius:8px;background:#fff}
+  #tocwrap>summary::-webkit-details-marker{display:none}
+  #tocwrap>summary::after{content:"\25BE";color:var(--muted);font-size:12px}
+  #tocwrap[open]>summary::after{content:"\25B4"}
+  #tocwrap[open]>summary{margin-bottom:10px}
+  nav{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+  nav .group{grid-column:1/-1;margin:12px 0 2px}
+  nav a{font-size:13px;padding:6px 8px}
+  main{padding:24px 16px 80px}
+  h1{font-size:26px}
+  h2{font-size:19px;margin-top:38px}
+  .lead{font-size:15.5px}
+  pre{padding:34px 13px 13px;border-radius:9px}
+  pre code{font-size:11.5px}
+  .copy{top:6px;right:6px;padding:5px 7px}
+  th,td{padding:9px 11px}
+  .top .inner{padding:0 14px;height:54px;gap:8px}
+  .wordmark{font-size:12px;letter-spacing:.1em}
+  .top .tag{display:none}
+  .top .nav-r a{display:none}
+  .top .nav-r a.cta{display:inline-flex;font-size:12px;padding:6px 11px;white-space:nowrap;margin-left:0}
+  aside{top:54px}
+  .layout{min-height:calc(100vh - 55px)}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;scroll-behavior:auto!important}
+}
+</style></head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <span class="wordmark">CAPTCHABYPASS</span>
+    <span class="tag">API reference &middot; v1.4</span>
+    <div class="nav-r">
+      <a href="#overview">Overview</a>
+      <a href="#index">Endpoints</a>
+      <a href="#auth">Auth</a>
+      <a class="cta" href="#quickstart">Quick start</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+<aside>
+  <details id="tocwrap" open>
+  <summary>Contents</summary>
+  <nav id="toc">
+    <div class="group">Getting started</div>
+    <a href="#overview">Overview</a>
+    <a href="#latency">Measured latency</a>
+    <a href="#base-urls">Base URL</a>
+    <a href="#variables">Variables</a>
+    <a href="#auth">Authentication</a>
+    <a href="#requests">Request formats</a>
+    <a href="#index">Endpoint index</a>
+
+    <div class="group">Endpoints</div>
+    <a href="#recaptcha">reCAPTCHA</a>
+    <a href="#hcaptcha">hCaptcha</a>
+    <a href="#hcaptcha-direct">hCaptcha direct</a>
+    <a href="#turnstile">Cloudflare Turnstile</a>
+    <a href="#clearance">Cloudflare clearance</a>
+    <a href="#image">Image captcha</a>
+    <a href="#proof-families">Proof-of-work families</a>
+    <a href="#awswaf">AWS WAF</a>
+    <a href="#generic">Generic solve</a>
+    <a href="#async">Async tasks</a>
+    <a href="#utility">Utility</a>
+
+    <div class="group">Reference</div>
+    <a href="#proxies">Proxies</a>
+    <a href="#envelopes">Response envelopes</a>
+    <a href="#errors">Errors</a>
+    <a href="#limits">Behaviour &amp; limits</a>
+    <a href="#changelog">Changelog</a>
+  </nav>
+  </details>
+</aside>
+
+<main>
+
+<section class="hero" id="quickstart">
+  <span class="eyebrow">API Reference</span>
+  <h1>One call in. One token out.</h1>
+  <p class="lead">CAPTCHABYPASS returns the credential a challenge-protected page expects &mdash;
+  reCAPTCHA, hCaptcha, Cloudflare Turnstile, Cloudflare clearance, AWS WAF, ALTCHA, Friendly
+  Captcha, Yandex SmartCaptcha, MTCaptcha and image captchas &mdash; over a single authenticated JSON
+  interface.</p>
+  <div class="hero-actions">
+    <a class="btn primary" href="#overview">Read the overview</a>
+    <a class="btn" href="#index">Endpoint index</a>
+    <a class="btn" href="#auth">Authentication</a>
+  </div>
+</section>
+
+<h2 id="overview">Overview</h2>
+<p>Every family here is answered over HTTPS. Seven of them are pure request exchanges written in Go;
+Turnstile and clearance are executed by the native engine in <code>rust/cfsolve</code>, which
+deobfuscates the provider's challenge program and runs it against a captured browser profile, and
+image captchas are read by tesseract after a preprocessing sweep. Each route accepts the same authentication,
+the same proxy parameter and the same response envelope. Where a provider insists on a proof this
+service cannot produce, the response says <code>challenge_required</code> and carries the challenge
+object &mdash; it never returns a token that would be rejected.</p>
+<table>
+<thead><tr><th>Family</th><th>Route</th><th>You receive</th><th>Measured</th></tr></thead>
+<tbody>
+<tr><td>reCAPTCHA v2 / v3 / invisible / enterprise</td><td><code>/solve/recaptcha/pass</code></td><td><code>token</code></td><td>0.7&ndash;0.8 s</td></tr>
+<tr><td>hCaptcha</td><td><code>/solve/hcaptcha/pass</code></td><td><code>token</code></td><td>0.37 s</td></tr>
+<tr><td>ALTCHA</td><td><code>/solve/altcha/pass</code></td><td><code>payload</code></td><td>0.05 s</td></tr>
+<tr><td>Friendly Captcha</td><td><code>/solve/friendlycaptcha/pass</code></td><td><code>token</code></td><td>12.8 s</td></tr>
+<tr><td>AWS WAF</td><td><code>/solve/awswaf/pass</code></td><td><code>token</code> or challenge</td><td>1.07 s</td></tr>
+<tr><td>Yandex SmartCaptcha</td><td><code>/solve/yandex/pass</code></td><td>challenge object</td><td>1.16 s</td></tr>
+<tr><td>MTCaptcha</td><td><code>/solve/mtcaptcha/pass</code></td><td>challenge object</td><td>0.29 s</td></tr>
+</tbody>
+</table>
+<p class="muted small">Full measurements, method and caveats in
+<a href="#latency">Measured latency</a>.</p>
+
+<h3>How you use a result</h3>
+<ol>
+  <li>Send the target page URL and its sitekey.</li>
+  <li>Read <code>token</code> (or <code>payload</code> for ALTCHA) from the response.</li>
+  <li>Submit that value to the site as you normally would, from the same IP the solve used.</li>
+</ol>
+<p class="muted small">A token is single-use and belongs to the origin and exit that requested it.
+That fact comes from the providers, not from this service.</p>
+
+<!-- ============================================================ -->
+<h2 id="latency">Measured latency</h2>
+<p>Real round trips against the live service over the public internet, one request per family, no
+retries. Wall time includes TLS setup; the service's own <code>elapsed</code> field is quoted
+alongside it. Numbers move with the exit, the site's difficulty setting and the machine the binary
+runs on &mdash; treat them as the shape of the curve, not a guarantee.</p>
+<table>
+<thead><tr><th>Family</th><th>Route</th><th>Wall</th><th>Service <code>elapsed</code></th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>reCAPTCHA v2 checkbox</td><td><code>/solve/recaptcha/pass</code></td><td>0.29 s</td><td>0.26 s</td><td>token, 2 553 chars</td></tr>
+<tr><td>reCAPTCHA v3</td><td><code>/solve/recaptcha/pass</code></td><td>0.23 s</td><td>0.19 s</td><td>token, 2 084 chars, flow <code>q</code></td></tr>
+<tr><td>reCAPTCHA enterprise</td><td><code>/solve/recaptcha/pass</code></td><td>~0.4 s</td><td>~0.3 s</td><td>token</td></tr>
+<tr><td>hCaptcha direct</td><td><code>/solve/hcaptcha/pass</code></td><td>0.13 s</td><td>0.11 s</td><td><code>pass</code></td></tr>
+<tr><td>ALTCHA</td><td><code>/solve/altcha/pass</code></td><td>0.04 s</td><td>0.03 s</td><td>counter 21 956</td></tr>
+<tr><td>Friendly Captcha</td><td><code>/solve/friendlycaptcha/pass</code></td><td>2.58 s</td><td>2.47 s</td><td>solved, 45 blocks, difficulty 158</td></tr>
+<tr><td>Yandex SmartCaptcha</td><td><code>/solve/yandex/pass</code></td><td>0.21 s</td><td>0.19 s</td><td><code>failed</code>: <code>check returned no JSON (status 403)</code></td></tr>
+<tr><td>MTCaptcha</td><td><code>/solve/mtcaptcha/pass</code></td><td>0.12 s</td><td>0.10 s</td><td><code>challenge_required</code>, real <code>ct</code></td></tr>
+<tr><td>AWS WAF (challenge branch)</td><td><code>/solve/awswaf/pass</code></td><td>0.10 s</td><td>0.08 s</td><td><code>challenge_required</code>, 618-char input</td></tr>
+<tr><td>AWS WAF (verify branch)</td><td><code>/solve/awswaf/pass</code></td><td>0.49 s</td><td>0.43 s</td><td><code>challenge_required</code>, 618-char input</td></tr>
+<tr><td>Cloudflare Turnstile</td><td><code>/solve/turnstile/pass</code></td><td>6.81 s</td><td>6.79 s</td><td>token, 752 chars</td></tr>
+<tr><td>Cloudflare clearance</td><td><code>/solve/clearance/pass</code></td><td>11.75 s</td><td>11.60 s</td><td><code>cf_clearance</code> + 2 cookies</td></tr>
+<tr><td>Image captcha</td><td><code>/solve/captcha/pass</code></td><td>3.21 s</td><td>3.18 s</td><td><code>K7m2Q</code>, 89.7 confidence</td></tr>
+</tbody>
+</table>
+<p class="muted small">Yandex has no public test key that answers outside its own widget origin, so the
+row records a real refusal rather than an invented number. ALTCHA has no central challenge service;
+its row is a 1 000 000-maxnumber challenge mined to counter 21 956 over the same path production
+traffic takes.</p>
+
+<h3>What each outcome means</h3>
+<ul>
+  <li><strong>token</strong> &mdash; the provider granted the value. Submit it to the site from the same exit.</li>
+  <li><strong><code>challenge_required</code></strong> &mdash; the provider answered with a challenge
+  instead of a credential. Nothing was faked: the response carries the challenge object so the caller
+  can decide what to do next.</li>
+  <li><strong>failed</strong> &mdash; the exchange did not complete. The error field names the stage.</li>
+</ul>
+
+<h3>Where the time goes</h3>
+<table>
+<thead><tr><th>Stage</th><th>Cost</th><th>Applies to</th></tr></thead>
+<tbody>
+<tr><td>Cold start + TLS</td><td>0.3&ndash;0.6 s</td><td>first hit per family</td></tr>
+<tr><td>Challenge fetch</td><td>0.05&ndash;0.3 s</td><td>every route</td></tr>
+<tr><td>Proof of work</td><td>0.02 s (ALTCHA) &rarr; 12 s (Friendly, 48 blocks @ difficulty 170)</td><td>PoW families, set by the site</td></tr>
+<tr><td>Anchor + reload</td><td>0.2&ndash;0.4 s</td><td>reCAPTCHA</td></tr>
+</tbody>
+</table>
+
+<h3>The honest split</h3>
+<p>Four of the seven families mint a credential on a plain HTTPS exchange: reCAPTCHA, hCaptcha,
+ALTCHA and Friendly Captcha. Yandex, MTCaptcha and the AWS WAF captcha branch stop at
+<code>challenge_required</code> unless the caller supplies material only a browser session can
+produce. The response says so instead of returning a token that would be rejected.</p>
+<div class="callout warn">
+<strong>Plan for the retry</strong>
+Sub-second families fail fast, so a two-attempt ladder costs under two seconds. Budget 40 s for
+Friendly Captcha on a hard difficulty. Anything returning <code>challenge_required</code> should be
+retried on a different exit before it is retried on a different route.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="base-urls">Base URL</h2>
+<table>
+<thead><tr><th>Base URL</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>{{BASE_URL}}</code></td><td>placeholder used throughout this document</td></tr>
+<tr><td><code>https://captchabypass.onrender.com</code></td><td>primary endpoint</td></tr>
+</tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="variables">Variables</h2>
+<p>This document uses placeholders. Replace them with your own values before sending a request.</p>
+<table>
+<thead><tr><th>Variable</th><th>Meaning</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>{{BASE_URL}}</code></td><td>service origin, no trailing slash</td><td><code>https://captchabypass.onrender.com</code></td></tr>
+<tr><td><code>{{API_KEY}}</code></td><td>your key, starts with <code>cfb_</code></td><td><code>cfb_00000000000000000000000000000000</code></td></tr>
+<tr><td><code>{{TARGET_URL}}</code></td><td>page that hosts the challenge, URL-encoded</td><td><code>https://auth.rapidxcloud.in/login</code></td></tr>
+<tr><td><code>{{SITEKEY}}</code></td><td>sitekey of the widget</td><td><code>0x4AAAAAADwA3BWuz2NPDaMQ</code></td></tr>
+<tr><td><code>{{PROXY}}</code></td><td>exit for the whole request</td><td><code>user:pass@host:8080</code></td></tr>
+<tr><td><code>{{TIMEOUT}}</code></td><td>seconds before the request is abandoned</td><td><code>120</code></td></tr>
+<tr><td><code>{{ATTEMPTS}}</code></td><td>full retries</td><td><code>2</code></td></tr>
+</tbody>
+</table>
+<div class="callout">
+<strong>Encoding</strong>
+Any value placed in a query string must be URL-encoded. Use <code>curl -G --data-urlencode</code>,
+<code>new URLSearchParams()</code> or <code>urllib.parse.quote</code> instead of encoding by hand.
+A literal <code>+</code> inside a password becomes a space unless it is sent as <code>%2B</code>.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="auth">Authentication</h2>
+<p>Send the key one of three ways. All carry the same weight.</p>
+<table>
+<thead><tr><th>Method</th><th>Header</th><th>When to use</th></tr></thead>
+<tbody>
+<tr><td>API key</td><td><code>X-Api-Key: {{API_KEY}}</code></td><td>server-to-server, default choice</td></tr>
+<tr><td>Bearer</td><td><code>Authorization: Bearer {{API_KEY}}</code></td><td>clients that only manage bearer tokens</td></tr>
+<tr><td>Query</td><td><code>?key={{API_KEY}}</code></td><td>plain browser URLs and quick tests</td></tr>
+</tbody>
+</table>
+<p>Public routes that need no key: <code>/</code>, <code>/docs</code>, <code>/healthz</code>.
+Every other route returns <code>401 Unauthorized</code> without a valid key.</p>
+<pre data-lang="bash"><code>curl -s "{{BASE_URL}}/health" -H "X-Api-Key: {{API_KEY}}"</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="requests">Request formats</h2>
+
+<h3>1. GET with query parameters</h3>
+<p>Every solve route has a GET mirror, so a URL can be opened in a browser or used in a redirect.</p>
+<pre data-lang="bash"><code>curl -s -G "{{BASE_URL}}/solve/recaptcha/pass" \
+  --data-urlencode "url={{TARGET_URL}}" \
+  --data-urlencode "sitekey={{SITEKEY}}" \
+  --data-urlencode "key={{API_KEY}}"</code></pre>
+
+<h3>2. POST with a JSON body</h3>
+<p>The body must be <code>application/json</code>. Form-encoded bodies are not parsed.</p>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/solve/recaptcha/pass" \
+  -H "X-Api-Key: {{API_KEY}}" \
+  -H "content-type: application/json" \
+  -d '{"url":"{{TARGET_URL}}","sitekey":"{{SITEKEY}}"}'</code></pre>
+
+<h3>3. Browser <code>fetch()</code></h3>
+<p>CORS is open. Preflight is answered with <code>204</code>, and the allowed request headers are
+<code>content-type</code>, <code>x-api-key</code> and <code>authorization</code>.</p>
+<pre data-lang="javascript"><code>const res = await fetch("{{BASE_URL}}/solve/recaptcha/pass", {
+  method: "POST",
+  headers: { "content-type": "application/json", "x-api-key": "{{API_KEY}}" },
+  body: JSON.stringify({ url: "{{TARGET_URL}}", sitekey: "{{SITEKEY}}" })
+});
+const data = await res.json();
+console.log(data.ok, data.token);</code></pre>
+
+<h3>4. GET from the browser</h3>
+<pre data-lang="javascript"><code>const q = new URLSearchParams({ url: "{{TARGET_URL}}", sitekey: "{{SITEKEY}}", key: "{{API_KEY}}" });
+const data = await (await fetch("{{BASE_URL}}/solve/recaptcha/pass?" + q)).json();</code></pre>
+
+<h3>5. Asynchronous request</h3>
+<p>Add <code>"async": true</code> to any solve POST to get an id back immediately, then poll
+<a href="#async"><code>/api/task/{id}</code></a>.</p>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/solve/recaptcha/pass?async=1" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"url":"{{TARGET_URL}}"}'</code></pre>
+
+<h3>6. Preflight</h3>
+<pre data-lang="http"><code>OPTIONS /solve/recaptcha/pass HTTP/1.1
+Origin: https://your-app.example
+
+HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, POST, OPTIONS
+Access-Control-Allow-Headers: content-type, x-api-key, authorization
+Access-Control-Max-Age: 86400</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="index">Endpoint index</h2>
+<table>
+<thead><tr><th>Route</th><th>Methods</th><th>Purpose</th><th>Typical time</th></tr></thead>
+<tbody>
+<tr><td><a href="#recaptcha"><code>/solve/recaptcha/pass</code></a></td><td>GET, POST</td><td>reCAPTCHA token</td><td>0.7&ndash;0.8 s</td></tr>
+<tr><td><a href="#hcaptcha"><code>/solve/hcaptcha/pass</code></a></td><td>GET, POST</td><td>hCaptcha token, no browser</td><td>0.15&ndash;0.4 s</td></tr>
+<tr><td><a href="#hcaptcha-direct"><code>/solve/hcaptcha/info</code></a></td><td>GET, POST</td><td>sitekey config</td><td>instant</td></tr>
+<tr><td><a href="#proof-families"><code>/solve/altcha/pass</code></a></td><td>GET, POST</td><td>ALTCHA payload, offline</td><td>0.02&ndash;0.2 s</td></tr>
+<tr><td><a href="#proof-families"><code>/solve/friendlycaptcha/pass</code></a></td><td>GET, POST</td><td>Friendly Captcha answer</td><td>5&ndash;40 s</td></tr>
+<tr><td><a href="#proof-families"><code>/solve/yandex/pass</code></a></td><td>GET, POST</td><td>Yandex SmartCaptcha token or challenge</td><td>0.2&ndash;1 s</td></tr>
+<tr><td><a href="#proof-families"><code>/solve/mtcaptcha/pass</code></a></td><td>GET, POST</td><td>MTCaptcha token or challenge</td><td>0.1&ndash;0.5 s</td></tr>
+<tr><td><a href="#awswaf"><code>/solve/awswaf/pass</code></a></td><td>GET, POST</td><td>AWS WAF token or challenge</td><td>0.1&ndash;1 s</td></tr>
+<tr><td><a href="#turnstile"><code>/solve/turnstile/pass</code></a></td><td>GET, POST</td><td>Turnstile widget token</td><td>1&ndash;6 s</td></tr>
+<tr><td><a href="#clearance"><code>/solve/clearance/pass</code></a></td><td>GET, POST</td><td><code>cf_clearance</code> and the cookie jar</td><td>2&ndash;10 s</td></tr>
+<tr><td><a href="#image"><code>/solve/captcha/pass</code></a></td><td>GET, POST</td><td>image-captcha text</td><td>0.3&ndash;3 s</td></tr>
+<tr><td><a href="#generic"><code>/solve</code>, <code>/api/solve</code></a></td><td>GET, POST</td><td>any type, selected by <code>mode</code></td><td>varies</td></tr>
+<tr><td><a href="#async"><code>/api/task/{{id}}</code></a></td><td>GET</td><td>poll an asynchronous job</td><td>instant</td></tr>
+<tr><td><a href="#tooling"><code>/deobfuscate</code></a></td><td>GET, POST</td><td>decode a challenge script</td><td>0.1&ndash;2 s</td></tr>
+<tr><td><a href="#tooling"><code>/prepare</code></a></td><td>GET, POST</td><td>payload field map, nothing sent</td><td>0.1&ndash;2 s</td></tr>
+<tr><td><a href="#tooling"><code>/first-payload</code></a></td><td>GET, POST</td><td>the widget's first payload</td><td>0.2&ndash;3 s</td></tr>
+<tr><td><a href="#tooling"><code>/capture/start</code>, <code>/capture/stop</code></a></td><td>GET, POST</td><td>MITM session capture</td><td>instant / 1&ndash;15 s</td></tr>
+<tr><td><a href="#tooling"><code>/api/artifacts/{{path}}</code></a></td><td>GET</td><td>files the tooling wrote</td><td>instant</td></tr>
+<tr><td><a href="#utility"><code>/health</code>, <code>/stats</code></a></td><td>GET</td><td>service state</td><td>instant</td></tr>
+</tbody>
+</table>
+
+<!-- ============================================================ -->
+<!-- ============================================================ -->
+<h2 id="recaptcha">reCAPTCHA <span class="pill get">Get</span><span class="pill post">Post</span></h2>
+<p><code>/solve/recaptcha</code> and <code>/solve/recaptcha/pass</code> mint a token for reCAPTCHA
+v2, v3, invisible or enterprise. The exchange is two requests: the anchor issues a session token,
+the reload endpoint turns it into a widget token. No widget is rendered and no image grid is served,
+because the reload body omits the interaction telemetry a browser normally attaches.</p>
+
+<h3>Parameters</h3>
+<table>
+<thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>sitekey</code></td><td>string</td><td><strong>yes</strong></td><td>&mdash;</td><td>widget sitekey.</td></tr>
+<tr><td><code>url</code> / <code>host</code></td><td>string</td><td><strong>yes</strong></td><td>&mdash;</td><td>origin the token is bound to. The key must allowlist it.</td></tr>
+<tr><td><code>type</code> / <code>mode</code></td><td>string</td><td>no</td><td><code>recaptcha_v2</code></td><td><code>recaptcha_v2</code>, <code>recaptcha_v3</code>, <code>recaptcha_invisible</code>, <code>recaptcha_enterprise</code>.</td></tr>
+<tr><td><code>action</code></td><td>string</td><td>no</td><td><code>submit</code></td><td>v3 and enterprise action name.</td></tr>
+<tr><td><code>invisible</code></td><td>boolean</td><td>no</td><td><code>false</code></td><td>request the invisible flow.</td></tr>
+<tr><td><code>enterprise</code></td><td>boolean</td><td>no</td><td><code>false</code></td><td>request the enterprise flow.</td></tr>
+<tr><td><code>version</code></td><td>string</td><td>no</td><td>auto</td><td>release id. Read from <code>api.js?render=</code> when omitted.</td></tr>
+<tr><td><code>timeout</code></td><td>number</td><td>no</td><td><code>120</code></td><td>seconds.</td></tr>
+<tr><td><code>proxy</code></td><td>string</td><td>no</td><td>&mdash;</td><td>see <a href="#proxies">Proxies</a>. The token belongs to this exit.</td></tr>
+</tbody>
+</table>
+
+<h3>Request</h3>
+<pre data-lang="bash"><code>curl -s -G "{{BASE_URL}}/solve/recaptcha/pass" \
+  --data-urlencode "sitekey={{SITEKEY}}" \
+  --data-urlencode "url={{TARGET_URL}}" \
+  --data-urlencode "type=recaptcha_v2" \
+  --data-urlencode "key={{API_KEY}}"</code></pre>
+
+<h3>Response &mdash; 200</h3>
+<pre data-lang="json"><code>{
+  "type": "recaptcha",
+  "solved": true,
+  "ok": true,
+  "status": "completed",
+  "token": "03AFcWeA5…",
+  "token_len": 2617,
+  "method": "browserless-reload",
+  "flow": "fi",
+  "anchor_size": "normal",
+  "release": "iIMlVqyIGPIhVKfa-y7tyNNN",
+  "origin": "https://example.com:443",
+  "elapsed": 0.37
+}</code></pre>
+
+<h3>Response &mdash; 502</h3>
+<pre data-lang="json"><code>{
+  "type": "recaptcha",
+  "ok": false,
+  "solved": false,
+  "status": "failed",
+  "error": "the key is not allowlisted for https://example.com:443",
+  "elapsed": 0.21
+}</code></pre>
+
+<div class="callout">
+<strong>Origin must match the key</strong>
+Google validates the <code>co</code> parameter against the key's domain allowlist. Sending the
+wrong origin answers with <code>Invalid domain for site key</code> before a token is minted. Pass
+the real page origin, not a placeholder.
+</div>
+
+<h2 id="hcaptcha">hCaptcha <span class="pill get">Get</span><span class="pill post">Post</span></h2>
+<p><code>/solve/hcaptcha</code> is an alias of <code>/solve/hcaptcha/pass</code> for the ordinary
+payload shape. It runs the same two-request exchange described in
+<a href="#hcaptcha-direct">hCaptcha direct exchange</a> and returns the same envelope.</p>
+
+<h3>Parameters</h3>
+<table>
+<thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>sitekey</code></td><td>string</td><td><strong>yes</strong></td><td>&mdash;</td><td>widget sitekey.</td></tr>
+<tr><td><code>host</code> / <code>domain</code></td><td>string</td><td><strong>yes</strong></td><td>&mdash;</td><td>site the widget belongs to.</td></tr>
+<tr><td><code>rqdata</code></td><td>string</td><td>no</td><td>&mdash;</td><td>enterprise binding string from the merchant's checkout.</td></tr>
+<tr><td><code>timeout</code></td><td>number</td><td>no</td><td><code>120</code></td><td>seconds.</td></tr>
+<tr><td><code>proxy</code></td><td>string</td><td>no</td><td>&mdash;</td><td>see <a href="#proxies">Proxies</a>. hCaptcha scores the exit IP.</td></tr>
+</tbody>
+</table>
+
+<h3>Request</h3>
+<pre data-lang="bash"><code>curl -s -G "{{BASE_URL}}/solve/hcaptcha/pass" \
+  --data-urlencode "sitekey={{SITEKEY}}" \
+  --data-urlencode "host={{TARGET_HOST}}" \
+  --data-urlencode "key={{API_KEY}}"</code></pre>
+
+<h3>Response &mdash; 200</h3>
+<pre data-lang="json"><code>{
+  "type": "hcaptcha",
+  "solved": true,
+  "ok": true,
+  "status": "solved",
+  "token": "P1_eyJ0eXAiOiJKV1Q…",
+  "token_len": 6742,
+  "method": "hcaptcha-direct",
+  "h-captcha-response": "P1_eyJ0eXAiOiJKV1Q…",
+  "expires_in": 120,
+  "state": "pass",
+  "features": ["camera", "enc_get_req", "policy_details"],
+  "elapsed": 0.37
+}</code></pre>
+
+<h3>Response &mdash; 200, challenge required</h3>
+<pre data-lang="json"><code>{
+  "type": "hcaptcha",
+  "ok": false,
+  "solved": false,
+  "status": "challenge_required",
+  "challenge_required": true,
+  "error": "engine issued a proof demand",
+  "detail": { "state": "challenge", "status": 200, "features": ["enc_get_req"] }
+}</code></pre>
+
+<div class="callout warn">
+<strong>Exit IP decides this route</strong>
+hCaptcha grants a pass per (sitekey, host, client reputation). A flagged or datacenter address is
+answered with a proof demand instead, and the service reports <code>challenge_required</code> rather
+than a token the site would reject. Retry on a different exit.
+</div>
+
+<h2 id="hcaptcha-direct">hCaptcha direct exchange <span class="pill get">Get</span><span class="pill post">Post</span></h2>
+<p><code>/solve/hcaptcha/pass</code> and <code>/solve/hcaptcha/info</code> talk to the hCaptcha
+API over plain HTTPS. No browser, no widget, no puzzle rendering. Typical latency is
+<strong>0.15&ndash;0.3 s</strong> for the whole exchange.</p>
+
+<h3>Parameters</h3>
+<table>
+<tbody>
+<tr><td><code>sitekey</code></td><td>required</td><td>the sitekey the target page renders</td></tr>
+<tr><td><code>host</code></td><td>required</td><td>page host the sitekey is registered against, e.g. <code>www.example.com</code></td></tr>
+<tr><td><code>proxy</code></td><td>optional</td><td>exit used for the exchange; any supported format</td></tr>
+</tbody>
+</table>
+
+<h3>Direct pass &mdash; request</h3>
+<pre data-lang="bash"><code>curl -s "{{BASE_URL}}/solve/hcaptcha/pass?sitekey={{SITEKEY}}&host={{HOST}}" \
+  -H "X-Api-Key: {{API_KEY}}"</code></pre>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/solve/hcaptcha/pass" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"sitekey":"{{SITEKEY}}","host":"{{HOST}}"}'</code></pre>
+
+<h3>Direct pass &mdash; response 200</h3>
+<pre data-lang="json"><code>{
+  "ok": true,
+  "state": "pass",
+  "token": "P0_eyJ0eXAiOiJKV1Q…",
+  "h-captcha-response": "P0_eyJ0eXAiOiJKV1Q…",
+  "expires_in": 120,
+  "features": ["andint", "enc_get_req"],
+  "elapsed": 0.16,
+  "masked_proxy": null
+}</code></pre>
+<p>Use <code>h-captcha-response</code> exactly as the page would. It is single use and
+lives <strong>120 seconds</strong>.</p>
+
+<h3>Direct pass &mdash; response 502</h3>
+<pre data-lang="json"><code>{
+  "ok": false,
+  "state": "challenge_required",
+  "error": "engine issued a proof demand",
+  "status": 200,
+  "features": ["enc_get_req"],
+  "elapsed": 0.17
+}</code></pre>
+<p>Not an error in the transport sense: the engine asked for a stronger proof instead of
+granting. Fall back to <code>/solve/hcaptcha</code> for that target.</p>
+
+<h3>Sitekey info</h3>
+<pre data-lang="bash"><code>curl -s "{{BASE_URL}}/solve/hcaptcha/info?sitekey={{SITEKEY}}&host={{HOST}}" \
+  -H "X-Api-Key: {{API_KEY}}"</code></pre>
+<pre data-lang="json"><code>{
+  "ok": true,
+  "sitekey": "dd6e16a7-…",
+  "host": "www.pokemon.com",
+  "status": 200,
+  "features": ["a11y_challenge", "custom_theme", "enc_get_req"],
+  "pass": true,
+  "registered": true
+}</code></pre>
+<p><code>features</code> is the useful field: a registered sitekey returns a set beyond
+<code>enc_get_req</code>, while an unrecognised value returns that single entry or a
+<code>403</code>. <code>pass</code> is echoed for anything shaped like a UUID and is not a
+verdict &mdash; read <code>registered</code> instead.</p>
+
+<div class="callout warn">
+<strong>Direct pass is conditional</strong>
+The engine grants a token without a puzzle only for sitekeys and exits it accepts. Treat
+<code>200</code> as the fast path and <code>502 challenge_required</code> as a signal to use the
+browser route, not as a failure of the key.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="proof-families">Proof-of-work and JSON families <span class="pill get">Get</span><span class="pill post">Post</span></h2>
+<p>Four more families are served over plain HTTPS with no widget, no iframe and no image
+rendering. All of them answer on the same shape: <code>200</code> with a token when the
+engine grants one, <code>200</code> with <code>status: "challenge_required"</code> when it
+insists on a puzzle, and <code>502</code> only for a transport or parameter fault.</p>
+
+<h3>Shared parameters</h3>
+<table>
+<tbody>
+<tr><td><code>proxy</code></td><td>optional</td><td>exit used for the exchange; any supported format, or a pool entry rotated by the service</td></tr>
+<tr><td><code>url</code> / <code>domain</code></td><td>varies</td><td>the page the widget belongs to</td></tr>
+</tbody>
+</table>
+
+<h3>ALTCHA</h3>
+<p>The page receives the challenge itself, so either forward it or let the service fetch it.</p>
+<table>
+<tbody>
+<tr><td><code>challenge</code></td><td>one of</td><td>the challenge object, its JSON text, or its base64 form</td></tr>
+<tr><td><code>challenge_url</code></td><td>one of</td><td>endpoint returning the challenge; relative paths resolve against <code>url</code></td></tr>
+<tr><td><code>maxnumber</code></td><td>optional</td><td>search ceiling override</td></tr>
+</tbody>
+</table>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/solve/altcha/pass" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"challenge": {"algorithm":"SHA-256","challenge":"9c4f…","salt":"f3a1…?expires=…","signature":"8d2e…","maxnumber":100000}}'</code></pre>
+<pre data-lang="json"><code>{
+  "ok": true,
+  "solved": true,
+  "status": "solved",
+  "type": "altcha",
+  "token": "eyJhbGdvcml0aG0iOiJTSEEtMjU2Iiwi…",
+  "token_len": 344,
+  "detail": {"number": 66733, "algorithm": "SHA-256", "search_seconds": 0.07},
+  "elapsed": 0.07
+}</code></pre>
+<p>Post <code>token</code> as the widget's form value. It is the base64 payload the field
+expects, not a raw number.</p>
+
+<h3>Friendly Captcha</h3>
+<table>
+<tbody>
+<tr><td><code>sitekey</code></td><td>required</td><td>unless a ready <code>puzzle</code> is supplied</td></tr>
+<tr><td><code>puzzle</code></td><td>optional</td><td>a puzzle string already in hand</td></tr>
+<tr><td><code>api_endpoint</code></td><td>optional</td><td><code>global</code> (default) or <code>eu</code></td></tr>
+<tr><td><code>workers</code></td><td>optional</td><td>parallelism; defaults to cores, capped at 8</td></tr>
+</tbody>
+</table>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/solve/friendlycaptcha/pass" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"sitekey":"{{SITEKEY}}","domain":"https://www.example.com"}'</code></pre>
+<pre data-lang="json"><code>{
+  "ok": true,
+  "solved": true,
+  "status": "solved",
+  "type": "friendlycaptcha",
+  "token": "c0505e91….axz8evSk….AAAAAOgzBgAB….AQAAAA==",
+  "token_len": 595,
+  "detail": {"blocks": 48, "difficulty": 170, "threshold": 1722, "solve_ms": 22103},
+  "elapsed": 26.8
+}</code></pre>
+<p>This is the one route worth giving a long client timeout: the work volume is set by the
+site, and a hard puzzle can take tens of seconds.</p>
+
+<h3>Yandex SmartCaptcha</h3>
+<table>
+<tbody>
+<tr><td><code>sitekey</code></td><td>required</td><td>the key the page renders</td></tr>
+<tr><td><code>url</code> or <code>domain</code></td><td>required</td><td>the page the widget belongs to</td></tr>
+</tbody>
+</table>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/solve/yandex/pass" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"sitekey":"{{SITEKEY}}","url":"https://www.example.com/login"}'</code></pre>
+<pre data-lang="json"><code>{
+  "ok": false,
+  "solved": false,
+  "status": "challenge_required",
+  "challenge_required": true,
+  "detail": {
+    "captcha_type": "checkbox",
+    "captcha_key": "9EFBADE37…",
+    "image_url": "https://img.smartcaptcha.yandexcloud.net/image?key=9EFBADE37…",
+    "pow": {"number": 1407, "complexity": 10, "session_id": "6861c088-…"}
+  },
+  "elapsed": 0.26
+}</code></pre>
+<p>When a token is granted the response carries <code>token</code> and
+<code>status: "solved"</code>. Otherwise <code>detail.image_url</code> addresses the issued
+puzzle and <code>detail.pow</code> is the solved proof-of-work for the follow-up POST.</p>
+
+<h3>MTCaptcha</h3>
+<table>
+<tbody>
+<tr><td><code>sitekey</code></td><td>required</td><td>the key the page renders</td></tr>
+<tr><td><code>url</code></td><td>recommended</td><td>page origin; drives the referer the endpoint expects</td></tr>
+<tr><td><code>action</code></td><td>optional</td><td>action name the key is configured with, default <code>login</code></td></tr>
+</tbody>
+</table>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/solve/mtcaptcha/pass" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"sitekey":"{{SITEKEY}}","url":"https://www.example.com/login"}'</code></pre>
+<pre data-lang="json"><code>{
+  "ok": false,
+  "solved": false,
+  "status": "challenge_required",
+  "challenge_required": true,
+  "detail": {
+    "code": 1200,
+    "gates": {"text": true, "fold": true, "wait": true},
+    "text_length": 6,
+    "image_ready": false,
+    "image_code": 1432
+  },
+  "elapsed": 0.11
+}</code></pre>
+<p><code>gates</code> reports what the key is configured to demand. When the session is
+allowed to see the text challenge, <code>image_ready</code> is <code>true</code> and
+<code>image_base64</code> carries the GIF; otherwise <code>image_code</code> explains the
+gate.</p>
+
+<div class="callout warn">
+<strong>Challenge-required is not a failure</strong>
+<code>200</code> with <code>status: "challenge_required"</code> means the exchange completed
+and the engine decided a puzzle was needed. Read the <code>detail</code> block for what it
+asked for, and do not retry the same payload hoping for a different answer.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="awswaf">AWS WAF <span class="pill get">Get</span><span class="pill post">Post</span></h2>
+<p>AWS WAF answers a request that carries no valid <code>aws-waf-token</code> with an
+interstitial: <code>202</code> plus <code>x-amzn-waf-action: challenge</code> for the silent
+proof, <code>405</code> plus <code>x-amzn-waf-action: captcha</code> for the puzzle. Both pages
+embed <code>window.gokuProps</code> and load <code>challenge.js</code> from a per-customer
+host. The exchange behind that script is plain HTTPS and is what this route speaks.</p>
+
+<h3>Parameters</h3>
+<table>
+<thead><tr><th>Field</th><th>Required</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>url</code> or <code>domain</code></td><td>one of</td><td>the protected page; the route fetches it, reads the interstitial and derives the token host</td></tr>
+<tr><td><code>token_host</code></td><td>alternative</td><td>the folder holding the scripts, e.g. <code>https://&lt;id&gt;.edge.sdk.awswaf.com/&lt;a&gt;/&lt;b&gt;</code></td></tr>
+<tr><td><code>challenge_script</code></td><td>alternative</td><td>the full <code>…/challenge.js</code> URL; the host is taken from it</td></tr>
+<tr><td><code>signals</code></td><td>for a token</td><td>the collector list a browser produces: <code>[{"name":"Zoey","value":{"Present":"…"}}]</code></td></tr>
+<tr><td><code>checksum</code></td><td>for a token</td><td>the 8-hex collector checksum, e.g. <code>33ECEEAC</code></td></tr>
+<tr><td><code>solution_data</code></td><td>for a token</td><td>the base64 solution buffer from the same session</td></tr>
+<tr><td><code>domain</code></td><td>optional</td><td>token domain recorded in the metadata, defaults to the page host</td></tr>
+<tr><td><code>proxy</code></td><td>optional</td><td>exit used for the whole exchange</td></tr>
+</tbody>
+</table>
+
+<h3>Handshake &mdash; response 200</h3>
+<p>Without collector material the route runs <code>/inputs?client=browser</code> and returns
+everything a caller needs to finish the exchange themselves. Nothing is invented and no
+speculative token is returned.</p>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/solve/awswaf/pass" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"url":"https://www.example.com/"}'</code></pre>
+<pre data-lang="json"><code>{
+  "ok": false,
+  "solved": false,
+  "status": "challenge_required",
+  "challenge_required": true,
+  "type": "awswaf",
+  "detail": {
+    "token_host": "https://a7d575be72e8.edge.sdk.awswaf.com/a7d575be72e8/b5180ee838be",
+    "inputs_url": "…/inputs?client=browser",
+    "verify_url": "…/mp_verify",
+    "region": "eu-central-1",
+    "difficulty": 1,
+    "challenge_type": "ha9faaffd31b4d5ede2a2e19d2d7fd525f66fee61911511960dcbb52d3c48ce25",
+    "goku": {"key": "AQIDA…", "iv": "CgAA…", "context": "7DhQ…"},
+    "needs": ["signals", "checksum", "solution_data"]
+  },
+  "elapsed": 0.17
+}</code></pre>
+
+<h3>Token</h3>
+<p>Supply the three collector fields and the same call returns the cookie value.</p>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/solve/awswaf/pass" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"url":"https://www.example.com/",
+       "signals":[{"name":"Zoey","value":{"Present":"…"}}],
+       "checksum":"33ECEEAC",
+       "solution_data":"…"}'</code></pre>
+<pre data-lang="json"><code>{
+  "ok": true,
+  "solved": true,
+  "status": "solved",
+  "type": "awswaf",
+  "method": "awswaf-mp_verify",
+  "token": "9f1c0d2e-5b47-4a1c-9f8e-2c6d3b1a0e77:CQoAoJBp130LZwAA:VsWNQQv3…",
+  "token_len": 446,
+  "cookies": {"aws-waf-token": "9f1c0d2e-…"},
+  "elapsed": 0.14
+}</code></pre>
+<p>Send the value as the <code>aws-waf-token</code> cookie on the request you actually care
+about. Verified on a live interstitial: the bare request answers <code>403</code> with a
+991-byte page, the same request carrying the minted cookie answers <code>200</code> with
+303 KB.</p>
+
+<h3>What the endpoint enforces</h3>
+<ul>
+<li><code>client</code> must be <code>Browser</code>; any other value is <code>400 Invalid request</code>.</li>
+<li>The collector blob is the real gate. An empty or substituted
+<code>signals[0].value.Present</code> still returns <code>200</code>, but with a short token
+that the protected site refuses. That is why this route reports
+<code>challenge_required</code> rather than handing back a token the site will drop.</li>
+<li><code>checksum</code> and <code>solution_data</code> are tied to that blob; a placeholder
+in either field shortens the token the same way.</li>
+<li><code>metrics</code> is free-form and an empty list is accepted, so it is not part of the
+handshake checklist.</li>
+<li>Minted through 16 datacenter proxies (us-east-1, eu-central-1, eu-west-2,
+ap-south-1, ap-southeast-2, ca-central-1) the endpoint returned tokens of 442–466
+characters that the protected site then refused with <code>403</code>, while a mint from
+this machine's own address opened it. The exit counts as much as the token — always
+check the cookie against the target from the exit you intend to use.</li>
+</ul>
+
+<div class="callout warn">
+<strong>Token length is the tell</strong>
+A usable token is roughly 420–450 characters. Anything near 320 means the collector material
+was missing or placeholder: the cookie exists but the protected endpoint will answer
+<code>403</code>.
+</div>
+
+
+<!-- ============================================================ -->
+<h2 id="turnstile">Cloudflare Turnstile <span class="pill get">Get</span><span class="pill post">Post</span></h2>
+<p><code>/solve/turnstile</code> and <code>/solve/turnstile/pass</code> return the widget token.
+Turnstile is not a fixed exchange: <code>api.js</code> builds a per-page program that fingerprints the
+connection through instrumented browser APIs, and the token is issued only when that program runs to
+completion. The native engine deobfuscates the program and executes it against a captured Safari
+profile, so the token is produced without a renderer, a DOM or a screenshot.</p>
+<p>The engine is <code>rust/cfsolve/target/release/cfbypass</code>. Set <code>CFSOLVE_BIN</code> if it
+lives somewhere else; <code>/health</code> reports the path it found.</p>
+
+<h3>Parameters</h3>
+<table>
+<thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>url</code></td><td>string</td><td><strong>yes</strong>*</td><td>&mdash;</td><td>page that carries the widget.</td></tr>
+<tr><td><code>sitekey</code></td><td>string</td><td>no</td><td>&mdash;</td><td>widget sitekey. With no <code>url</code> the widget is rendered on a blank page, which is the fastest form.</td></tr>
+<tr><td><code>action</code></td><td>string</td><td>no</td><td>&mdash;</td><td>value the page passes to <code>turnstile.render</code>.</td></tr>
+<tr><td><code>cdata</code></td><td>string</td><td>no</td><td>&mdash;</td><td>custom data echoed back by the provider.</td></tr>
+<tr><td><code>mode</code></td><td>string</td><td>no</td><td><code>turnstile</code></td><td><code>turnstile</code>, <code>auto</code> (solve or clear, whichever the URL serves), <code>prepare</code>.</td></tr>
+<tr><td><code>html</code></td><td>string</td><td>no</td><td>&mdash;</td><td>path to a page you already fetched, for a widget behind a login.</td></tr>
+<tr><td><code>timeout</code></td><td>number</td><td>no</td><td><code>180</code></td><td>seconds.</td></tr>
+<tr><td><code>proxy</code></td><td>string</td><td>no</td><td>&mdash;</td><td>the engine dials through it. The token is bound to that exit.</td></tr>
+</tbody>
+</table>
+<p class="muted small">* either <code>url</code> or <code>sitekey</code> is required.</p>
+
+<h3>Example</h3>
+<pre><code>curl -s -G localhost:8077/solve/turnstile/pass \
+  --data-urlencode "sitekey=0x4AAAAAAA..." \
+  --data-urlencode "url=https://example.com/login" \
+  -H "X-Api-Key: $KEY"</code></pre>
+<pre><code>{
+  "ok": true, "solved": true, "status": "completed", "type": "turnstile",
+  "token": "0.abc123...", "token_len": 812, "method": "native-widget",
+  "flow": "turnstile", "engine_mode": "turnstile", "elapsed": 2.41
+}</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="clearance">Cloudflare clearance <span class="pill get">Get</span><span class="pill post">Post</span></h2>
+<p><code>/solve/clearance</code> and <code>/solve/clearance/pass</code> clear a challenge page and
+return <code>cf_clearance</code> together with the cookie jar the cleared origin set. The engine
+fetches the page, recognises the interstitial, runs its program and re-requests the page, so
+<code>page_url</code> and <code>http</code> describe the protected response that came back after the
+cookie was issued.</p>
+
+<h3>Parameters</h3>
+<table>
+<thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>url</code></td><td>string</td><td><strong>yes</strong></td><td>&mdash;</td><td>challenge page.</td></tr>
+<tr><td><code>mode</code></td><td>string</td><td>no</td><td><code>clearance</code></td><td><code>clearance</code> or <code>clearance-html</code> with <code>html</code>.</td></tr>
+<tr><td><code>html</code></td><td>string</td><td>no</td><td>&mdash;</td><td>path to an interstitial you fetched yourself, for a page you can reach only with your own session.</td></tr>
+<tr><td><code>timeout</code></td><td>number</td><td>no</td><td><code>240</code></td><td>seconds.</td></tr>
+<tr><td><code>proxy</code></td><td>string</td><td>no</td><td>&mdash;</td><td>the cookie is issued to this exit. Reusing it from another IP is what fails.</td></tr>
+</tbody>
+</table>
+
+<h3>Example</h3>
+<pre><code>curl -s -G localhost:8077/solve/clearance/pass \
+  --data-urlencode "url=https://example.com/auth/login" \
+  -H "X-Api-Key: $KEY"</code></pre>
+<pre><code>{
+  "ok": true, "solved": true, "status": "solved", "type": "clearance",
+  "cf_clearance": "a1b2c3...", "cookie_count": 2,
+  "cookies": {"cf_clearance": "a1b2c3...", "cf_chl_2": "..."},
+  "http": 200, "page_url": "https://example.com/auth/login",
+  "html_bytes": 48213, "elapsed": 3.92
+}</code></pre>
+<div class="note">
+  <strong>Submit from the same exit.</strong> <code>cf_clearance</code> is bound to the IP, the TLS
+  fingerprint and the user agent that earned it. Send it from a different proxy and the origin answers
+  <code>403</code> with a fresh interstitial.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="image">Image captcha <span class="pill get">Get</span><span class="pill post">Post</span></h2>
+<p><code>/solve/captcha</code>, <code>/solve/image/pass</code> and <code>/solve/ocr/pass</code> read a
+classic image captcha with tesseract. The raster is decoded, upscaled, cleaned into five candidates
+(raw, autocontrast, Otsu, inverted Otsu, high-pass), read at page-segmentation modes 7, 8, 6 and 13,
+and the best-scoring reading wins. Two additional strategies &mdash; connected-component glyph
+segmentation and single-glyph re-reading &mdash; take over when the whole-word sweep scores badly.</p>
+
+<h3>Parameters</h3>
+<table>
+<thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>image_base64</code></td><td>string</td><td>one of</td><td>&mdash;</td><td>image bytes as base64; a <code>data:</code> prefix is accepted.</td></tr>
+<tr><td><code>image_url</code></td><td>string</td><td>one of</td><td>&mdash;</td><td>URL the service fetches.</td></tr>
+<tr><td><code>whitelist</code></td><td>string</td><td>no</td><td>alphanumeric</td><td>characters the captcha can contain.</td></tr>
+<tr><td><code>length</code></td><td>number</td><td>no</td><td>&mdash;</td><td>expected character count; readings of another length are penalised.</td></tr>
+<tr><td><code>timeout</code></td><td>number</td><td>no</td><td><code>30</code></td><td>seconds.</td></tr>
+</tbody>
+</table>
+
+<h3>Example</h3>
+<pre><code>curl -s -G localhost:8077/solve/captcha/pass \
+  --data-urlencode "image_base64=$(base64 -w0 captcha.png)" \
+  --data-urlencode "length=5" \
+  -H "X-Api-Key: $KEY"</code></pre>
+<pre><code>{
+  "ok": true, "solved": true, "status": "solved", "type": "image",
+  "token": "8Fk2p", "text": "8Fk2p", "confidence": 84.2,
+  "strategy": "otsu", "width": 120, "height": 40, "elapsed": 1.12
+}</code></pre>
+<div class="note">
+  <strong>Needs tesseract on the host.</strong> The container image ships it. A bare binary
+  deployment must install <code>tesseract-ocr</code>; <code>/health</code> reports
+  <code>ocr_available</code> so a rollout can be checked in one request.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="generic">Generic solve <span class="pill get">Get</span><span class="pill post">Post</span></h2>
+<p><code>/solve</code> and <code>/api/solve</code> accept every parameter above plus <code>type</code>
+or <code>mode</code>, so a caller can pick a family at runtime without knowing its route.</p>
+<table>
+<thead><tr><th>Mode</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td><code>recaptcha</code>, <code>recaptcha_v2</code>, <code>recaptcha_v3</code>, <code>recaptcha_invisible</code>, <code>recaptcha_enterprise</code></td><td>reCAPTCHA families</td></tr>
+<tr><td><code>hcaptcha</code>, <code>hcaptcha_enterprise</code></td><td>hCaptcha</td></tr>
+<tr><td><code>altcha</code></td><td>ALTCHA proof-of-work</td></tr>
+<tr><td><code>friendlycaptcha</code>, <code>frc</code></td><td>Friendly Captcha proof-of-work</td></tr>
+<tr><td><code>yandex</code>, <code>yandex_smartcaptcha</code></td><td>Yandex SmartCaptcha</td></tr>
+<tr><td><code>mtcaptcha</code></td><td>MTCaptcha</td></tr>
+<tr><td><code>awswaf</code>, <code>aws_waf</code>, <code>awswaf_token</code></td><td>AWS WAF</td></tr>
+<tr><td><code>turnstile</code>, <code>cf_turnstile</code>, <code>cloudflare_turnstile</code></td><td>Cloudflare Turnstile</td></tr>
+<tr><td><code>clearance</code>, <code>cf_clearance</code>, <code>iuam</code></td><td>Cloudflare clearance</td></tr>
+<tr><td><code>image</code>, <code>captcha</code>, <code>ocr</code></td><td>image captcha</td></tr>
+</tbody>
+</table>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/solve" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"type":"recaptcha_v3","url":"{{TARGET_URL}}","sitekey":"{{SITEKEY}}","action":"login"}'</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="tooling">Engine tooling</h2>
+<p>These routes expose what the native engine already does, so a challenge can be
+inspected without writing Rust. They all take the same API key and write into
+one artifact directory, reported as <code>CFBYPASS_ARTIFACTS</code> or a temp
+directory created at boot.</p>
+
+<h3>Deobfuscate</h3>
+<pre data-lang="bash"><code>curl -s -X POST localhost:8077/deobfuscate \
+  -H "X-Api-Key: $KEY" -H "content-type: application/json" \
+  -d '{"code": "var a=1;function f(x){return x+1}"}'</code></pre>
+<pre data-lang="json"><code>{
+  "ok": true,
+  "type": "deobfuscated",
+  "out": "/tmp/captchabypass-artifacts-123/deobfuscated-….js",
+  "artifact": "/api/artifacts/deobfuscated-….js",
+  "bytes_in": 51,
+  "bytes_out": 49,
+  "elapsed": 0.002
+}</code></pre>
+<p class="muted small">Pass <code>file</code> instead of <code>code</code> to read
+a script from disk. Output is also served from the returned
+<code>artifact</code> path.</p>
+
+<h3>Prepare and first payload</h3>
+<p><code>/prepare</code> builds the iframe encoder and payload field map without
+sending anything; <code>/first-payload</code> sends only the widget's first
+anti-bot payload. Both take the same parameters as the Turnstile route
+(<code>url</code>, <code>sitekey</code>, <code>proxy</code>) and write every
+artifact under <code>out</code>.</p>
+
+<h3>Capture</h3>
+<p><code>/capture/start</code> launches the capture proxy on a port
+(<code>port</code>, default 8888) with an optional <code>site</code> and
+<code>mitm_host</code>. Point a browser at the proxy, trust the CA it serves at
+<code>ca_url</code>, then load the target. <code>/capture/stop</code> terminates
+it and lists the recorded sessions. One capture runs at a time; a second start
+returns 409.</p>
+
+<h3>Artifacts</h3>
+<p>Every file the tooling routes write is served from
+<code>/api/artifacts/{path}</code>, relative to the artifact directory. Paths
+that escape the directory are rejected with 400.</p>
+
+<h2 id="async">Async tasks <span class="pill post">Post</span></h2>
+<p>A long solve can outlive a normal HTTP timeout. Queue it, then poll.</p>
+
+<h3>Queue</h3>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/api/task?async=1" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"type":"friendlycaptcha","sitekey":"{{SITEKEY}}"}'</code></pre>
+<pre data-lang="json"><code>{
+  "status": "running",
+  "id": "a1b2c3d4e5f60718",
+  "poll": "/api/task/a1b2c3d4e5f60718"
+}</code></pre>
+
+<h3>Poll</h3>
+<pre data-lang="bash"><code>curl -s "{{BASE_URL}}/api/task/a1b2c3d4e5f60718" -H "X-Api-Key: {{API_KEY}}"</code></pre>
+<p>While running:</p>
+<pre data-lang="json"><code>{ "status": "running", "id": "a1b2c3d4e5f60718", "elapsed": 12.4 }</code></pre>
+<p>When finished, the same route returns the original status code and the full envelope under
+<code>result</code>:</p>
+<pre data-lang="json"><code>{
+  "status": "done",
+  "id": "a1b2c3d4e5f60718",
+  "result": { "type": "friendlycaptcha", "ok": true, "token": "…", "elapsed": 12.6 }
+}</code></pre>
+<p class="muted small"><code>status</code> is <code>done</code> or <code>failed</code>. An unknown id
+answers <code>404 {"status":"failed","error":"unknown task"}</code>. Finished tasks are pruned after
+an hour.</p>
+
+<!-- ============================================================ -->
+<h2 id="async">Async tasks <span class="pill post">Post</span></h2>
+<p>A long solve can outlive a normal HTTP timeout. Queue it, then poll.</p>
+
+<h3>Queue</h3>
+<pre data-lang="bash"><code>curl -s -X POST "{{BASE_URL}}/solve/recaptcha/pass?async=1" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"url":"{{TARGET_URL}}"}'</code></pre>
+<pre data-lang="json"><code>{
+  "status": "queued",
+  "id": "a1b2c3d4e5f60718",
+  "poll": "/api/task/a1b2c3d4e5f60718"
+}</code></pre>
+
+<h3>Poll</h3>
+<pre data-lang="bash"><code>curl -s "{{BASE_URL}}/api/task/a1b2c3d4e5f60718" -H "X-Api-Key: {{API_KEY}}"</code></pre>
+<p>While running:</p>
+<pre data-lang="json"><code>{ "status": "running", "id": "a1b2c3d4e5f60718", "elapsed": 12.4 }</code></pre>
+<p>When finished, the same route returns the original status code and the full result under
+<code>result</code>:</p>
+<pre data-lang="json"><code>{
+  "status": "done",
+  "id": "a1b2c3d4e5f60718",
+  "result": { "type": "friendlycaptcha", "status": "completed", "ok": true, "token": "…" }
+}</code></pre>
+<p class="muted small"><code>status</code> is <code>done</code> or <code>failed</code>; <code>failed</code>
+carries the same body a synchronous call would have returned. An unknown id answers
+<code>404 {"status":"failed","error":"unknown task"}</code>.</p>
+
+<!-- ============================================================ -->
+<!-- ============================================================ -->
+<h2 id="utility">Utility</h2>
+<table>
+<thead><tr><th>Route</th><th>Auth</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td><code>GET /</code></td><td>public</td><td>HTML landing page with request forms</td></tr>
+<tr><td><code>GET /docs</code>, <code>/api/docs</code></td><td>public</td><td>this page</td></tr>
+<tr><td><code>GET /healthz</code>, <code>/livez</code></td><td>public</td><td><code>{"ok":true}</code></td></tr>
+<tr><td><code>GET /health</code>, <code>/api/status</code></td><td>key</td><td>service status, supported types, remaining capacity</td></tr>
+<tr><td><code>GET /stats</code>, <code>/api/stats</code></td><td>key</td><td>current resource usage</td></tr>
+</tbody>
+</table>
+<pre data-lang="json"><code>{
+  "status": "operational",
+  "auth_required": true,
+  "api_keys": 5,
+  "proxy_pool": 107,
+  "tasks": 0
+}</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="proxies">Proxies</h2>
+<p>Every solve route accepts <code>proxy</code>, in the query string or the JSON body, and sends the
+whole request through it. The token or cookie then belongs to that exit.</p>
+
+<h3>Accepted formats</h3>
+<table>
+<thead><tr><th>Form</th><th>Example</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Full URL</td><td><code>http://user:pass@host:port</code></td><td><code>http</code>, <code>https</code>, <code>socks4</code>, <code>socks4a</code>, <code>socks5</code>, <code>socks5h</code></td></tr>
+<tr><td>Bare host</td><td><code>1.2.3.4:8080</code></td><td><code>http://</code> assumed</td></tr>
+<tr><td>Credentials inline</td><td><code>user:pass@1.2.3.4:8080</code></td><td>password may contain <code>:</code> or <code>@</code></td></tr>
+<tr><td>Vendor list line</td><td><code>1.2.3.4:8080:user:pass</code></td><td><code>host:port:user:pass</code>, the usual pasted form</td></tr>
+<tr><td>Scheme + list form</td><td><code>socks5://1.2.3.4:1080:user:pass</code></td><td>scheme is preserved</td></tr>
+<tr><td>List</td><td><code>1.2.3.4:8080,5.6.7.8:8080</code></td><td>comma, semicolon or newline; one entry per request</td></tr>
+<tr><td>Pool</td><td><code>?proxy=pool</code></td><td>rotates the proxies configured on the service</td></tr>
+</tbody>
+</table>
+
+<h3>Examples</h3>
+<pre data-lang="bash"><code># vendor line, straight from a list, in a JSON body
+curl -s -X POST "{{BASE_URL}}/solve/recaptcha/pass" \
+  -H "X-Api-Key: {{API_KEY}}" -H "content-type: application/json" \
+  -d '{"url":"{{TARGET_URL}}","sitekey":"{{SITEKEY}}",
+       "proxy":"198.51.100.24:8080:user:pass"}'</code></pre>
+<pre data-lang="bash"><code># same value in a query string: encode it once
+curl -s -G "{{BASE_URL}}/solve/recaptcha/pass" \
+  --data-urlencode "url={{TARGET_URL}}" \
+  --data-urlencode "sitekey={{SITEKEY}}" \
+  --data-urlencode "proxy=198.51.100.24:8080:user:pass" \
+  --data-urlencode "key={{API_KEY}}"</code></pre>
+
+<h3>Behaviour</h3>
+<ul>
+  <li>Credentials are encoded on arrival, so a password containing <code>:</code>, <code>@</code> or
+  <code>/</code> is passed through intact.</li>
+  <li>Every exchange leaves from the exit you name, with no per-host bypass.</li>
+  <li><code>socks5</code> accepts username/password authentication; <code>socks4a</code> is
+  dialled without credentials.</li>
+  <li>A dead proxy fails fast with <code>ProxyConnect…</code> instead of a generic timeout.</li>
+  <li>Every response echoes the exit used, with credentials stripped:
+  <code>"proxy": "http://ca1.cactussstp.com:81"</code>.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="envelopes">Response envelopes</h2>
+<p>Three shapes exist. Check <code>ok</code> first, then read the field you need.</p>
+
+<h3>Solved</h3>
+<pre data-lang="json"><code>{
+  "type": "recaptcha",
+  "solved": true,
+  "ok": true,
+  "status": "completed",
+  "token": "03AFcWeA5…",
+  "token_len": 2617,
+  "method": "browserless-reload",
+  "elapsed": 0.37
+}</code></pre>
+
+<h3>Staged</h3>
+<pre data-lang="json"><code>{
+  "type": "mtcaptcha",
+  "solved": false,
+  "ok": false,
+  "status": "challenge_required",
+  "challenge_required": true,
+  "error": "a challenge was issued instead of a token",
+  "detail": { "code": 1432, "code_name": "session_gated", "gates": {"fold": true} },
+  "elapsed": 0.06
+}</code></pre>
+
+<h3>Failed</h3>
+<pre data-lang="json"><code>{
+  "type": "yandex",
+  "solved": false,
+  "ok": false,
+  "status": "failed",
+  "error": "check request failed: dial tcp: i/o timeout",
+  "elapsed": 30.01
+}</code></pre>
+
+<h3>Not challenged</h3>
+<pre data-lang="json"><code>{
+  "type": "clearance",
+  "solved": false,
+  "ok": true,
+  "status": "not_challenged",
+  "http": 0,
+  "note": "the origin answered without a challenge; no cookie is required",
+  "elapsed": 0.18
+}</code></pre>
+<p class="muted small">Only <code>/solve/clearance</code> returns this shape: the probe succeeded
+and the answer is that there was nothing to clear.</p>
+
+<h3>Queued</h3>
+<pre data-lang="json"><code>{ "status": "running", "id": "a1b2c3d4e5f60718", "poll": "/api/task/a1b2c3d4e5f60718" }</code></pre>
+
+<h3>Fields</h3>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Present when</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>ok</code></td><td>boolean</td><td>always</td><td>the requested value was produced</td></tr>
+<tr><td><code>solved</code></td><td>boolean</td><td>always</td><td>alias of <code>ok</code></td></tr>
+<tr><td><code>status</code></td><td>string</td><td>always</td><td><code>solved</code>, <code>completed</code>, <code>challenge_required</code>, <code>failed</code></td></tr>
+<tr><td><code>type</code></td><td>string</td><td>always</td><td>challenge family</td></tr>
+<tr><td><code>token</code></td><td>string</td><td>credential issued</td><td>the value to submit</td></tr>
+<tr><td><code>token_len</code></td><td>number</td><td>credential issued</td><td>character count</td></tr>
+<tr><td><code>payload</code></td><td>string</td><td>ALTCHA</td><td>base64 payload for the form field</td></tr>
+<tr><td><code>method</code></td><td>string</td><td>solved</td><td>which exchange produced the value</td></tr>
+<tr><td><code>expires_in</code></td><td>number</td><td>provider supplied it</td><td>seconds</td></tr>
+<tr><td><code>challenge_required</code></td><td>boolean</td><td><code>/pass</code> routes</td><td>the provider asked for a stronger proof</td></tr>
+<tr><td><code>cookies</code></td><td>object</td><td>when cookies exist</td><td>name to value</td></tr>
+<tr><td><code>elapsed</code></td><td>number</td><td>always</td><td>seconds</td></tr>
+<tr><td><code>masked_proxy</code></td><td>string</td><td>proxy supplied</td><td>exit used, credentials stripped</td></tr>
+<tr><td><code>error</code></td><td>string</td><td>failure or stage</td><td>reason</td></tr>
+<tr><td><code>detail</code></td><td>object</td><td>available</td><td>machine-readable context</td></tr>
+</tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="errors">Errors</h2>
+<h3>HTTP status</h3>
+<table>
+<thead><tr><th>Status</th><th>When</th><th>Body</th></tr></thead>
+<tbody>
+<tr><td><code>200</code></td><td>solved, or a challenge was staged</td><td>result envelope</td></tr>
+<tr><td><code>202</code></td><td>async task queued</td><td><code>running</code> envelope</td></tr>
+<tr><td><code>400</code></td><td>missing or invalid input, e.g. <code>sitekey is required</code></td><td><code>error</code></td></tr>
+<tr><td><code>401</code></td><td>missing or wrong API key</td><td><code>{"error":"Unauthorized"}</code></td></tr>
+<tr><td><code>404</code></td><td>unknown route or task id</td><td><code>{"error":"not found"}</code></td></tr>
+<tr><td><code>500</code></td><td>internal error</td><td><code>error</code> with the exception text</td></tr>
+<tr><td><code>502</code></td><td>challenge not solved</td><td>failure envelope</td></tr>
+</tbody>
+</table>
+
+<h3>Common messages</h3>
+<table>
+<thead><tr><th>Message</th><th>Cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td><code>sitekey is required</code></td><td>the call carried no sitekey</td><td>read the key from the page and send it</td></tr>
+<tr><td><code>url or host is required</code></td><td>the family needs an origin</td><td>send <code>url</code> or <code>host</code></td></tr>
+<tr><td><code>the key is not allowlisted for …</code></td><td>reCAPTCHA rejected the origin</td><td>send the real page origin</td></tr>
+<tr><td><code>anchor returned no session token</code></td><td>Google served an error page</td><td>retry, or change exit</td></tr>
+<tr><td><code>reload issued no token</code></td><td>the mint was refused</td><td>retry on a different exit</td></tr>
+<tr><td><code>engine issued a proof demand</code></td><td>hCaptcha wants a challenge</td><td>residential proxy</td></tr>
+<tr><td><code>a challenge was issued instead of a token</code></td><td>Yandex / MTCaptcha gated the session</td><td>read <code>detail</code> for the challenge object</td></tr>
+<tr><td><code>the challenge needs a browser collector blob</code></td><td>AWS WAF wants collector material</td><td>supply <code>signals</code>, <code>checksum</code>, <code>solution_data</code></td></tr>
+<tr><td><code>ProxyConnect…</code></td><td>the proxy refused the tunnel</td><td>verify the proxy and its credentials</td></tr>
+</tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="limits">Behaviour &amp; limits</h2>
+<ul>
+  <li><strong>Credentials are origin-bound.</strong> A token validates only on the origin and exit
+  that requested it. Solve the host you will submit to, not a mirror.</li>
+  <li><strong>Values are single-use.</strong> Submit once. A reused token is rejected by the
+  provider, not by this service.</li>
+  <li><strong>No credential is invented.</strong> When a provider insists on a browser-only proof,
+  the response is <code>challenge_required</code> with the challenge object attached.</li>
+  <li><strong>Friendly Captcha is the slowest family</strong> because the difficulty is set by the
+  site; the block loop is parallel, so a bigger instance is a straight latency win.</li>
+  <li><strong>Requests run concurrently.</strong> CPU-bound families take one goroutine per block;
+  network-bound families take one connection per exit.</li>
+  <li><strong>The process holds no state between requests</strong> except cached connection pools and
+  the optional asynchronous task table, which is pruned hourly.</li>
+  <li><strong>Two runtime dependencies sit outside the Go binary.</strong> Turnstile and clearance need
+  <code>cfbypass</code> from <code>rust/cfsolve</code>; the image family needs
+  <code>tesseract-ocr</code>. <code>/health</code> reports both, so a deployment can be verified in one
+  request instead of one failed solve.</li>
+  <li><strong>Every solve runs in-process or in one child process.</strong> No queue daemon, no
+  browser pool, no model server.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="changelog">Changelog</h2>
+<table>
+<thead><tr><th>Version</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td><strong>1.0</strong></td><td>First release. Ten families: reCAPTCHA, hCaptcha, ALTCHA,
+Friendly Captcha, Yandex SmartCaptcha, MTCaptcha, AWS WAF, Cloudflare Turnstile, Cloudflare clearance
+and image captchas. One JSON envelope; a Go service for the pure-HTTP families and a native Rust
+engine for the two Cloudflare ones.</td></tr>
+</tbody>
+</table>
+
+<footer>
+CAPTCHABYPASS &middot; API reference v1.0 &middot;
+<a href="/">landing</a> &middot; <a href="/healthz">healthz</a>
+</footer>
+
+</main>
+</div>
+<script>
+(function () {
+  /* ---- syntax label + copy button on every code block ---- */
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var btn = document.createElement('button');
+    btn.className = 'copy';
+    btn.type = 'button';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', function () {
+      var text = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+      var done = function () {
+        btn.textContent = 'Copied';
+        btn.classList.add('done');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---- wrap tables so they scroll on small screens ---- */
+  document.querySelectorAll('main table').forEach(function (t) {
+    if (t.parentElement.classList.contains('tw')) return;
+    var w = document.createElement('div');
+    w.className = 'tw';
+    t.parentNode.insertBefore(w, t);
+    w.appendChild(t);
+  });
+
+  /* ---- deep-link affordance on section headings ---- */
+  document.querySelectorAll('main h2[id]').forEach(function (h) {
+    var a = document.createElement('a');
+    a.className = 'anchor';
+    a.href = '#' + h.id;
+    a.setAttribute('aria-label', 'Link to ' + h.textContent.trim());
+    a.textContent = '#';
+    h.appendChild(a);
+  });
+
+  /* ---- active section tracking ---- */
+  var links = [].slice.call(document.querySelectorAll('#toc a'));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function onScroll() {
+    var best = 0, top = window.scrollY + 140;
+    targets.forEach(function (el, i) { if (el && el.offsetTop <= top) best = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === best); });
+  }
+  document.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---- desktop keeps contents open, mobile starts collapsed ---- */
+  var wrap = document.getElementById('tocwrap');
+  var wide = window.matchMedia('(min-width: 901px)');
+  function sync() { wrap.open = wide.matches; }
+  sync();
+  wide.addEventListener('change', sync);
+  document.addEventListener('click', function (e) {
+    if (wide.matches) return;
+    if (e.target.closest('#toc a')) wrap.open = false;
+  });
+})();
+</script>
+</body></html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAPTCHABYPASS</title>
+<style>
+:root{color-scheme:light dark}
+body{font:15px/1.6 ui-sans-serif,system-ui,-apple-system,sans-serif;max-width:760px;margin:48px auto;padding:0 20px;color:#111}
+@media(prefers-color-scheme:dark){body{color:#e8e8e8;background:#101114}code{background:#1c1f26!important}fieldset{border-color:#2c313c!important}button{background:#1c1f26!important;color:#e8e8e8!important;border-color:#3a4050!important}}
+h1{font-size:26px;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:#666;margin:0 0 28px}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:.9em}
+input{width:100%;box-sizing:border-box;padding:8px 10px;margin:3px 0 12px;border:1px solid #ccc;border-radius:6px;font:inherit}
+fieldset{margin:0 0 18px;border:1px solid #e2e4e9;border-radius:10px;padding:14px 16px 6px}
+legend{padding:0 6px;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#666}
+button{padding:9px 18px;border-radius:7px;border:1px solid #bbb;background:#fff;cursor:pointer;font:inherit;font-weight:600}
+button:hover{border-color:#888}
+a{color:#0b63ce}
+pre{background:#0e1117;color:#e6edf3;padding:14px;border-radius:8px;overflow:auto;font-size:13px}
+</style></head><body>
+<h1>CAPTCHABYPASS</h1>
+<p class="sub">Browserless challenge exchange. Plain HTTPS, one JSON envelope, no rendering.</p>
+<p><a href="/docs">API reference</a> &middot; <a href="/health">/health</a> &middot; <a href="/healthz">/healthz</a></p>
+
+<fieldset><legend>reCAPTCHA</legend>
+<form action="/solve/recaptcha/pass" method="get">
+<label>Sitekey</label><input name="sitekey" value="6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-">
+<label>Origin</label><input name="url" value="https://www.google.com/recaptcha/api2/demo">
+<label>API key (when auth is on)</label><input name="key" type="password">
+<button>Mint</button></form></fieldset>
+
+<fieldset><legend>hCaptcha</legend>
+<form action="/solve/hcaptcha/pass" method="get">
+<label>Sitekey</label><input name="sitekey" value="10000000-ffff-ffff-ffff-000000000001">
+<label>Host</label><input name="host" value="hcaptcha.com">
+<label>API key (when auth is on)</label><input name="key" type="password">
+<button>Mint</button></form></fieldset>
+
+<fieldset><legend>Friendly Captcha</legend>
+<form action="/solve/friendlycaptcha/pass" method="get">
+<label>Sitekey</label><input name="sitekey">
+<label>API key (when auth is on)</label><input name="key" type="password">
+<button>Mint</button></form></fieldset>
+
+<fieldset><legend>ALTCHA</legend>
+<form action="/solve/altcha/pass" method="get">
+<label>Challenge JSON or base64</label><input name="challenge">
+<label>API key (when auth is on)</label><input name="key" type="password">
+<button>Mint</button></form></fieldset>
+
+<fieldset><legend>Yandex SmartCaptcha</legend>
+<form action="/solve/yandex/pass" method="get">
+<label>Sitekey</label><input name="sitekey">
+<label>Page URL</label><input name="url">
+<label>API key (when auth is on)</label><input name="key" type="password">
+<button>Mint</button></form></fieldset>
+
+<fieldset><legend>MTCaptcha</legend>
+<form action="/solve/mtcaptcha/pass" method="get">
+<label>Sitekey</label><input name="sitekey" value="MTPublic-tqNCRE0GS">
+<label>Page URL</label><input name="url" value="https://www.mtcaptcha.com/demo">
+<label>API key (when auth is on)</label><input name="key" type="password">
+<button>Mint</button></form></fieldset>
+
+<fieldset><legend>AWS WAF</legend>
+<form action="/solve/awswaf/pass" method="get">
+<label>Protected page</label><input name="url" value="https://www.trustpilot.com/">
+<label>API key (when auth is on)</label><input name="key" type="password">
+<button>Mint</button></form></fieldset>
+
+<fieldset><legend>Cloudflare Turnstile</legend>
+<form action="/solve/turnstile/pass" method="get">
+<label>Sitekey</label><input name="sitekey">
+<label>Page URL (optional with a sitekey)</label><input name="url">
+<label>API key (when auth is on)</label><input name="key" type="password">
+<button>Mint</button></form></fieldset>
+
+<fieldset><legend>Cloudflare clearance</legend>
+<form action="/solve/clearance/pass" method="get">
+<label>Challenge page</label><input name="url">
+<label>API key (when auth is on)</label><input name="key" type="password">
+<button>Clear</button></form></fieldset>
+
+<fieldset><legend>Image captcha</legend>
+<form action="/solve/captcha/pass" method="get">
+<label>Image URL (or POST image_base64)</label><input name="image_url">
+<label>Expected length (optional)</label><input name="length">
+<label>API key (when auth is on)</label><input name="key" type="password">
+<button>Read</button></form></fieldset>
+
+<fieldset><legend>From JavaScript</legend>
+<p>CORS is open, so any origin can call the API with <code>fetch</code>:</p>
+<pre><code>const q = new URLSearchParams({key, sitekey, url});
+const r = await fetch('https://your-host/solve/recaptcha/pass?' + q);
+const {token} = await r.json();</code></pre>
+</fieldset>
+</body></html>

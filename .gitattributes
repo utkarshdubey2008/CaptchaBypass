@@ -1,0 +1,18 @@
+# Vendored crates are dependencies, not our source. Marking them keeps the
+# language panel reading the tree as Go + our own Rust.
+rust/cfsolve/vendor/** linguist-vendored
+rust/cfsolve/vendor/** -linguist-detectable
+# Upstream helper scripts ship with the engine; they are not part of the service.
+rust/cfsolve/scripts/** linguist-vendored
+rust/cfsolve/scripts/** -linguist-detectable
+third_party/** linguist-vendored
+
+# Generated assets: model files, charsets and cached binaries stay out of the
+# diff view.
+rust/vision/assets/*.onnx binary
+*.png binary
+*.jpg binary
+
+# Shell and docs.
+*.sh text eol=lf
+Dockerfile text eol=lf

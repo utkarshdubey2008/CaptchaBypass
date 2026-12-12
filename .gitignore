@@ -1,0 +1,31 @@
+# build output
+bin/
+dist/
+*.exe
+
+# native build trees (sources and vendor are tracked)
+rust/cfsolve/target/
+rust/vision/target/
+
+# local configuration and secrets
+.env
+.env.*
+!.env.example
+pool.txt
+!pool.example.txt
+
+# editor and OS noise
+.idea/
+.vscode/
+.DS_Store
+*.swp
+
+# test and coverage artifacts
+coverage.out
+*.test
+
+# engine source binaries: the vendored challenge and capture-proxy tools are
+# source; the JSON front end is generated at build time.
+!rust/cfsolve/src/bin/
+!rust/cfsolve/src/bin/**
+rust/cfsolve/src/bin/cfbypass.rs

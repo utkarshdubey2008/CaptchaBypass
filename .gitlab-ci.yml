@@ -1,0 +1,52 @@
+# GitLab is the repository of record. Render watches this branch and rebuilds
+# the Dockerfile on every push that passes.
+stages: [check, engine, build]
+
+.go-cache: &go-cache
+  cache:
+    key: go-$CI_COMMIT_REF_SLUG
+    paths: [.go/pkg/mod/, .go/build-cache/]
+
+variables:
+  GOFLAGS: -mod=readonly
+  GOMODCACHE: $CI_PROJECT_DIR/.go/pkg/mod
+  GOCACHE: $CI_PROJECT_DIR/.go/build-cache
+
+vet:
+  stage: check
+  image: golang:1.26-alpine
+  <<: *go-cache
+  script:
+    - gofmt -l cmd internal | tee /tmp/fmt
+    - test ! -s /tmp/fmt
+    - go vet ./...
+
+test:
+  stage: check
+  image: golang:1.26-alpine
+  <<: *go-cache
+  script:
+    - go build ./...
+    - go test ./... -count=1
+
+rust:
+  stage: engine
+  image: rust:1.98-bookworm
+  cache:
+    key: cargo-$CI_COMMIT_REF_SLUG
+    paths: [rust/cfsolve/target/]
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends cmake clang perl pkg-config
+  script:
+    - ./scripts/build-rust.sh
+    - ./rust/cfsolve/target/release/cfbypass --help || true
+
+docker:
+  stage: build
+  image: docker:27-cli
+  services: [docker:27-dind]
+  script:
+    - docker build -t captchabypass:$CI_COMMIT_SHORT_SHA .
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"

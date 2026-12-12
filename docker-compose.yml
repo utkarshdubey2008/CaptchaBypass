@@ -1,0 +1,18 @@
+# Local stack: one service, no dependencies.
+#   CFBYPASS_KEY=secret docker compose up --build
+services:
+  captchabypass:
+    build: .
+    image: captchabypass:1.0.0
+    ports:
+      - "8077:8077"
+    environment:
+      CFBYPASS_KEY: ${CFBYPASS_KEY:-}
+      CFBYPASS_POOL: ${CFBYPASS_POOL:-}
+      FC_WORKERS: ${FC_WORKERS:-}
+    healthcheck:
+      test: ["CMD", "/captchabypass", "-healthcheck"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped

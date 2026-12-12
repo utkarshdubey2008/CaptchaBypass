@@ -1,0 +1,69 @@
+name: Bug report
+description: Something in the service or a family solver is wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not include API keys, proxy lists, or
+        other people's data. A family bug is only actionable with the wire
+        detail, so include the request and the reply shape.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `curl -s -H 'X-Api-Key: …' localhost:8077/health | jq .version`
+      placeholder: "2.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: family
+    attributes:
+      label: Family
+      options:
+        - not family specific
+        - recaptcha
+        - hcaptcha
+        - altcha
+        - friendlycaptcha
+        - yandex
+        - mtcaptcha
+        - awswaf
+    validations:
+      required: true
+
+  - type: textarea
+    id: request
+    attributes:
+      label: Request
+      description: The exact route and parameters, with `key` and proxy credentials redacted.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What you expected the envelope to say, and why.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: The response body, and the relevant log line if you have it.
+      render: json
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: "linux/amd64, 8 vCPU, Go 1.26, binary or docker"
+    validations:
+      required: true
