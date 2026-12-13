@@ -156,8 +156,8 @@ limit, so a from-source deploy can time out on a plan without build cache.
 For a development loop, build once and deploy the image:
 
 ```bash
-docker build -t ghcr.io/<you>/captchabypass:1.0.1 .
-docker push ghcr.io/<you>/captchabypass:1.0.1
+docker build -t ghcr.io/<you>/captchabypass:1.0.2 .
+docker push ghcr.io/<you>/captchabypass:1.0.2
 ```
 
 Then point the blueprint at it instead of the Dockerfile:
@@ -168,7 +168,7 @@ services:
     name: captchabypass
     runtime: image
     image:
-      url: ghcr.io/<you>/captchabypass:1.0.1
+      url: ghcr.io/<you>/captchabypass:1.0.2
     healthCheckPath: /healthz
     envVars:
       - key: CFBYPASS_KEY

@@ -3,7 +3,7 @@
 services:
   captchabypass:
     build: .
-    image: captchabypass:1.0.1
+    image: captchabypass:1.0.2
     ports:
       - "8077:8077"
     environment:

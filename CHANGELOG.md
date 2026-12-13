@@ -5,7 +5,7 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.2] — 2026-12-13
 
 ### Added
 
@@ -20,7 +20,6 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   unchanged.
 - `docs/API.md` now documents the visual branch (`mode=visual` returns `key`,
   `iv` and `context`) and the ALTCHA fields.
-
 - Family coverage table (`internal/coverage`, `docs/COVERAGE.md`) and a
   `captchabypass -coverage` report. Forty known families, each marked `done`,
   `partial`, `not-started` or `out-of-scope`, with the open branch named in the
@@ -125,3 +124,4 @@ First release.
 
 [1.0.1]: https://github.com/utkarshdubey2008/CaptchaBypass/releases/tag/v1.0.1
 [1.0.0]: https://github.com/utkarshdubey2008/CaptchaBypass/releases/tag/v1.0.0
+[1.0.2]: https://github.com/utkarshdubey2008/CaptchaBypass/releases/tag/v1.0.2

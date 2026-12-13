@@ -1,5 +1,5 @@
 BINARY  := captchabypass
-VERSION := 1.0.1
+VERSION := 1.0.2
 COMMIT  := $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
 LDFLAGS := -s -w -X main.version=$(VERSION)
 ENGINE  := rust/cfsolve/target/release/cfbypass

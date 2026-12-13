@@ -490,7 +490,7 @@ make all       # rust + vision + Go
 make test      # unit tests, no network
 make vet       # go vet ./...
 make fmt       # gofmt -w cmd internal
-make docker    # docker build -t captchabypass:1.0.1 .
+make docker    # docker build -t captchabypass:1.0.2 .
 make smoke     # hit a running instance
 ```
 
