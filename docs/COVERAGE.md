@@ -6,7 +6,7 @@ still open. The table below is generated, so it cannot drift from the code.
 ```console
 $ captchabypass -coverage
 FAMILY           STATUS       PACKAGE                       NOTE
-altcha           done         internal/families/altcha      -
+altcha           done         internal/families/altcha      both versions: digest scan, and the PBKDF2 prefix scan
 clearance        done         internal/families/clearance   -
 friendlycaptcha  done         internal/families/friendly    -
 hcaptcha         done         internal/families/hcaptcha    -

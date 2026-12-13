@@ -70,7 +70,7 @@ caller see the refusal. No invented credentials.
 |---|---|---|
 | reCAPTCHA v2 · v3 · invisible · enterprise | ✅ live | `token` |
 | hCaptcha · hCaptcha enterprise | ✅ live | `token` / `pass` |
-| ALTCHA | ✅ live | counter `payload` |
+| ALTCHA | ✅ live | counter `payload`, both challenge versions |
 | Friendly Captcha | ✅ live | `token` |
 | MTCaptcha | ✅ live | `token`, or staged `ct` handle |
 | AWS WAF (challenge + verify branches) | ✅ live | token, or staged input |
@@ -359,13 +359,20 @@ Nothing is downloaded at build time; Chromium and the models are fetched the
 first time a request needs them, so an idle service stays at ~64 MB.
 
 CPU is the only dimension that matters for throughput. Every family is
-network-bound except two:
+network-bound except three:
 
 - **Friendly Captcha** mines blocks in parallel. Throughput scales with cores
   and inversely with the site's difficulty; a 160-difficulty puzzle takes ~2.5 s
   on 8 cores, ~5 s on 4, ~9 s on 2.
-- **ALTCHA** is a single-thread hash loop, fast in absolute terms (tens of
-  milliseconds at the usual difficulty) and unaffected by core count.
+- **ALTCHA**, first version, is a single-thread digest loop, fast in absolute
+  terms (tens of milliseconds at the usual difficulty) and unaffected by core
+  count.
+- **ALTCHA**, second version, derives a PBKDF2 key per counter and compares it
+  against a published prefix, so the work is `counters × cost` hashes. The scan
+  is split across cores; measured here at **≈410 000 counters/s on 8 vCPU**
+  (`cost=10`, `keyLength=32`, `BenchmarkMineV2`), so the half-million counters a
+  typical block asks for land in ~1.2 s. Raise `workers` only if the host has
+  the cores; above 16 there is no further gain.
 
 The remaining families are a couple of round trips and cost almost no CPU.
 
@@ -390,7 +397,8 @@ Measured on the machine below, one request per family, no retries, direct egress
 | reCAPTCHA v2 checkbox | 0.29 s | 0.26 s | token, 2 553 chars |
 | reCAPTCHA v3 | 0.23 s | 0.19 s | token, 2 084 chars, flow `q` |
 | hCaptcha direct | 0.13 s | 0.11 s | `pass` |
-| ALTCHA | 0.04 s | 0.03 s | counter 21 956 |
+| ALTCHA, first version | 0.04 s | 0.03 s | counter 21 956 |
+| ALTCHA, second version | 0.04 s | <0.01 s | PBKDF2 counter 10, live parameter block |
 | Friendly Captcha | 2.58 s | 2.47 s | solved, 45 blocks, difficulty 158 |
 | MTCaptcha | 0.12 s | 0.10 s | `challenge_required`, real `ct` |
 | AWS WAF, challenge branch | 0.10 s | 0.08 s | `challenge_required`, 618-char input |

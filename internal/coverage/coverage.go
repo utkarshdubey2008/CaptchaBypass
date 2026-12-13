@@ -42,7 +42,7 @@ type Entry struct {
 // table is the single source of truth. Keep it sorted by canonical family.
 var table = []Entry{
 	{Family: "alibaba", Status: Missing, Note: "slider with a signed trail; no wire yet"},
-	{Family: "altcha", Spellings: []string{"altcha-pow", "altcha_pow"}, Package: "internal/families/altcha", Status: Done},
+	{Family: "altcha", Spellings: []string{"altcha-pow", "altcha_pow"}, Package: "internal/families/altcha", Status: Done, Note: "both versions: digest scan, and the PBKDF2 prefix scan"},
 	{Family: "atb_captcha", Status: Missing},
 	{Family: "audio", Status: Missing, Note: "clip transcription; needs a speech reader"},
 	{Family: "awswaf", Spellings: []string{"awswaf_token", "aws_waf", "aws", "waf", "aws-waf", "amazonwaf", "amazon_waf", "aws_waf_captcha", "awswaf_challenge"}, Package: "internal/families/awswaf", Status: Partial, Note: "silent challenge to token is done; the visual branch hands off key/iv/context and needs a reading"},

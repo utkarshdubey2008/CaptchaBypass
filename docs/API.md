@@ -37,10 +37,12 @@ GET  /api/artifacts/{path}     fetch what the tooling routes wrote
 | `recaptcha`, `recaptcha_v2`, `recaptcha_v3`, `recaptcha_invisible`, `recaptcha_enterprise` | `/solve/recaptcha/pass` | `token` |
 | `hcaptcha`, `hcaptcha_enterprise` | `/solve/hcaptcha/pass` | `token` |
 | `altcha` | `/solve/altcha/pass` | `payload`, `token` |
+| `altcha` (second version) | same route | `payload` built from `challenge.parameters`, `solution.counter` and `solution.derivedKey` |
 | `friendlycaptcha` | `/solve/friendlycaptcha/pass` | `token` |
 | `yandex`, `yandex_smartcaptcha` | `/solve/yandex/pass` | `token` or challenge |
 | `mtcaptcha` | `/solve/mtcaptcha/pass` | `token` or challenge |
 | `awswaf`, `aws_waf`, `awswaf_token` | `/solve/awswaf/pass` | `token` or challenge |
+| `awswaf` with `mode=visual` | `/solve/awswaf/pass` | staged `key`, `iv`, `context` from the visual interstitial |
 | `turnstile`, `cf_turnstile`, `cloudflare_turnstile` | `/solve/turnstile/pass` | `token` |
 | `clearance`, `cf_clearance`, `iuam` | `/solve/clearance/pass` | `cf_clearance` + cookies |
 | `image`, `captcha`, `ocr` | `/solve/captcha/pass` | `text` |
@@ -60,6 +62,14 @@ Aliases: `recaptcha2`, `recaptcha3`, `h-captcha`, `frc`, `friendly`,
 | `useragent` | string | token families, clearance | overrides the derived UA |
 | `browser` | bool | recaptcha, hcaptcha | `false` skips the interactive fallback |
 | `timeout` | number | every route | seconds, capped by the server's own ceiling |
+| `challenge` | object/string | altcha | the challenge the page received, bare or base64 |
+| `challenge_url` | string | altcha | site endpoint that serves the challenge JSON |
+| `workers` | number | altcha, friendlycaptcha | scan or block workers, capped at 16 |
+| `maxnumber` | number | altcha | counter ceiling for the search |
+
+The ALTCHA second-version block (`{"parameters":…,"signature":…}`) is read the
+same way as the first version, bare or wrapped in `challenge`. The parameter
+block is echoed back byte for byte, because the site signs its exact form.
 
 ### Image reading
 

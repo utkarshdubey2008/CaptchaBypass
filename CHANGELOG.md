@@ -9,6 +9,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- ALTCHA second-version challenges. The provider moved from publishing a
+  digest of `salt+counter` to publishing a parameter block; the solver derives a
+  PBKDF2 key from `nonce||counter` (big-endian, four bytes) and scans counters
+  until the derived key carries the published `keyPrefix`. The scan is split
+  across workers by stride, allocates nothing per attempt, and the parameter
+  block is echoed back byte for byte because the site signs its exact form.
+  Measured at ~410 000 counters/s on 8 vCPU at `cost=10`, `keyLength=32`.
+  `workers` and `maxnumber` are accepted on the same route; the first version is
+  unchanged.
+- `docs/API.md` now documents the visual branch (`mode=visual` returns `key`,
+  `iv` and `context`) and the ALTCHA fields.
+
 - Family coverage table (`internal/coverage`, `docs/COVERAGE.md`) and a
   `captchabypass -coverage` report. Forty known families, each marked `done`,
   `partial`, `not-started` or `out-of-scope`, with the open branch named in the

@@ -67,7 +67,11 @@ meter that sequence.
 
 ## The native engine
 
-Seven families are HTTP exchanges a Go program can write end to end. Cloudflare
+Seven families are HTTP exchanges a Go program can write end to end, and that
+number is the floor rather than the whole list: `internal/coverage` carries
+every family this service knows about, with the ones answered here marked
+`done` and the open work marked with the branch that is missing. `captchabypass
+-coverage` prints the same table. Cloudflare
 is different: the interstitial ships a program that fingerprints the connection
 through dozens of instrumented browser APIs, and the cookie is issued only when
 that program has run and agreed with the server.

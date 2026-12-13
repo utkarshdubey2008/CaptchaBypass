@@ -168,6 +168,15 @@ func (Solver) Solve(ctx context.Context, req registry.Request) *envelope.Envelop
 		return envelope.Failed("altcha", "pass `challenge` (the JSON the page received) or `challenge_url`")
 	}
 
+	// Version two arrives as a parameter block instead of a published digest;
+	// the two shapes never overlap, so trying the newer one first is safe.
+	if v2, isV2, err := ParseV2(raw); isV2 {
+		if err != nil {
+			return envelope.Failed("altcha", err.Error()).Done(start)
+		}
+		return solveV2(req, v2, start)
+	}
+
 	c, err := Parse(raw)
 	if err != nil {
 		return envelope.Failed("altcha", err.Error()).Done(start)
