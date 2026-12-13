@@ -44,6 +44,7 @@ GET  /api/artifacts/{path}     fetch what the tooling routes wrote
 | `turnstile`, `cf_turnstile`, `cloudflare_turnstile` | `/solve/turnstile/pass` | `token` |
 | `clearance`, `cf_clearance`, `iuam` | `/solve/clearance/pass` | `cf_clearance` + cookies |
 | `image`, `captcha`, `ocr` | `/solve/captcha/pass` | `text` |
+| `shapes`, `owncaptcha`, `coloured_shapes`, `shape_math` | `/solve/shapes` | `answer` |
 
 Aliases: `recaptcha2`, `recaptcha3`, `h-captcha`, `frc`, `friendly`,
 `smartcaptcha`, `mt_captcha`, `aws`, `waf`, `amazonwaf`, `altcha-pow`.
@@ -76,6 +77,37 @@ The response carries `text` and `token` (same value), plus `confidence`,
 `height`. When both engines are present the CTC reading wins if it fits
 `whitelist`/`length` with confidence ≥ 50; otherwise every candidate is
 compared and the best-scoring one is returned under `candidates`.
+
+### Shape arithmetic reading
+
+| Field | Type | Meaning |
+|---|---|---|
+| `image_base64` | string | raster, no data-URL prefix needed |
+| `image_url` | string | fetched with the service's egress |
+| body | bytes | a raw `application/octet-stream` request is read as the raster |
+| `question` / `q` | string | the prompt, for example `Sum of numbers in green squares?` |
+
+The question is parsed into an operation (`sum` when the text says *sum*,
+otherwise `count`), a colour from `red, yellow, green, blue, purple`, and a
+shape from `triangle, circle, square`. The response carries `answer` (and
+`token`, same value), `operation`, `colour`, `shape`, `detail`, `reads` — the
+digit and box of every shape that matched — and `candidates`, the neighbour
+ladder a verifier that allows re-submission is retried with.
+
+```json
+{
+  "type": "shapes",
+  "solved": true,
+  "ok": true,
+  "status": "completed",
+  "answer": 13,
+  "operation": "sum",
+  "colour": "green",
+  "shape": "square",
+  "method": "in-process-shapes",
+  "elapsed": 0.21
+}
+```
 
 ## Envelope
 

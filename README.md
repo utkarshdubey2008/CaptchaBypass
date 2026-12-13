@@ -5,7 +5,7 @@
 **Protocol-first challenge exchange — plain HTTPS, one JSON envelope, a renderer
 only when a provider demands one.**
 
-Ten families. Most are answered over the wire; the ones that return a proof
+Eleven families. Most are answered over the wire; the ones that return a proof
 demand are answered in Chromium over CDP, with the tiles and the canvas read by
 a small ONNX sidecar.
 
@@ -13,7 +13,7 @@ a small ONNX sidecar.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20windows-lightgrey.svg)](docs/DEPLOYMENT.md)
 [![Image](https://img.shields.io/badge/image-multi--stage-informational.svg)](Dockerfile)
-[![Tests](https://img.shields.io/badge/tests-60%20passing-brightgreen.svg)](internal)
+[![Tests](https://img.shields.io/badge/tests-102%20passing-brightgreen.svg)](internal)
 [![Engine](https://img.shields.io/badge/engine-rust%20%2B%20onnxruntime-orange.svg)](rust/cfsolve)
 
 </div>
@@ -77,6 +77,7 @@ caller see the refusal. No invented credentials.
 | Cloudflare Turnstile | ✅ live | `token` |
 | Cloudflare clearance | ✅ live | `cf_clearance` + cookie jar |
 | Image captcha | ✅ live | `text` |
+| Coloured-shapes arithmetic | ✅ live | `answer` (sum, or count) |
 | Yandex SmartCaptcha | ⚠️ implemented, no public test key | `failed` on an unknown key |
 
 That is every family the API answers. Turnstile and clearance are
@@ -86,6 +87,12 @@ Image captchas are read by a CTC model (`cfvision`) and by tesseract after a
 five-variant preprocessing sweep; the two readings are compared against the
 caller's alphabet and length. reCAPTCHA and hCaptcha grids and canvases are
 classified by the same sidecar when a widget refuses the protocol path.
+
+Coloured-shapes captchas never leave the process: hue gating isolates each
+colour, contour geometry sorts every blob into a triangle, circle or square,
+the digit inside the shape is cropped and normalised, and a one-vs-one SVM over
+618 features reads it. The question decides whether the reading is summed or
+counted.
 
 ## How it works
 
@@ -200,6 +207,7 @@ Authentication is `X-Api-Key: $CFBYPASS_KEY`; `Authorization: Bearer`,
 | `/solve/turnstile/pass` | Cloudflare Turnstile |
 | `/solve/clearance/pass` | Cloudflare clearance |
 | `/solve/captcha/pass` | image captcha (CTC reader, tesseract) |
+| `/solve/shapes`, `/owncaptcha` | coloured-shapes arithmetic captcha |
 | `/solve/yandex/pass` | Yandex SmartCaptcha |
 | `/solve`, `/api/solve` | any family, selected by `type` or `mode` |
 | `/api/task`, `/api/task/{id}` | asynchronous queue and poll |
@@ -469,7 +477,7 @@ make all       # rust + vision + Go
 make test      # unit tests, no network
 make vet       # go vet ./...
 make fmt       # gofmt -w cmd internal
-make docker    # docker build -t captchabypass:1.0.0 .
+make docker    # docker build -t captchabypass:1.0.1 .
 make smoke     # hit a running instance
 ```
 
@@ -488,8 +496,9 @@ A family change needs a fixture test that proves the wire encoding, not just
 
 ## Roadmap
 
-- [x] Ten families: seven pure-HTTP, two native-engine, one OCR, plus the
-      interactive grid/canvas fallback for reCAPTCHA and hCaptcha
+- [x] Eleven families: seven pure-HTTP, two native-engine, one OCR, one
+  in-process vision, plus the interactive grid/canvas fallback for reCAPTCHA
+  and hCaptcha
 - [x] uTLS Chrome fingerprint, cached transports
 - [x] Proxy pool, every vendor spelling, inline selection
 - [x] Async task table with poll route

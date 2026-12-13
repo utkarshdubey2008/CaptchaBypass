@@ -5,6 +5,26 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — 2026-12-13
+
+### Added
+
+- Coloured-shapes arithmetic family (`shapes`, `owncaptcha`,
+  `coloured_shapes`, `shape_math`) on `/solve/shapes`. Hue gating isolates a
+  colour, morphology settles the blobs, contour geometry sorts each one into a
+  triangle, circle or square, and the digit inside the shape is cropped,
+  normalised to 20×28 and read by a one-vs-one SVM over 618 features whose
+  support vectors ship as a 116 KiB embedded asset. The question picks between
+  summing the digits and counting the shapes.
+- Every step of that pipeline is Go: HSV conversion on OpenCV's 0–180 hue
+  scale, erosion and dilation with the ellipse and rect kernels OpenCV uses,
+  Moore-neighbour contours, `CHAIN_APPROX_SIMPLE` collapse, moments by Green's
+  theorem, closed-ring Douglas-Peucker, area resampling with fractional
+  coverage. No cgo, no OpenCV, no Python, no model download.
+- `candidates` in the shapes response: the neighbour ladder (±1…±8 for a sum,
+  ±1 and ±2 for a count) that a verifier allowing re-submission is retried
+  with.
+
 ## [1.0.0] — 2026-12-12
 
 First release.
@@ -69,4 +89,5 @@ First release.
 - Yandex SmartCaptcha is implemented and returns an honest failure without a
   live sitekey; no public test key exists outside its own widget origin.
 
+[1.0.1]: https://github.com/utkarshdubey2008/CaptchaBypass/releases/tag/v1.0.1
 [1.0.0]: https://github.com/utkarshdubey2008/CaptchaBypass/releases/tag/v1.0.0

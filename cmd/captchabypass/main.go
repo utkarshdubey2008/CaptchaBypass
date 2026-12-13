@@ -24,6 +24,7 @@ import (
 	"captchabypass/internal/families/hcaptcha"
 	"captchabypass/internal/families/image"
 	"captchabypass/internal/families/mtcaptcha"
+	"captchabypass/internal/families/owncaptcha"
 	"captchabypass/internal/families/recaptcha"
 	"captchabypass/internal/families/turnstile"
 	"captchabypass/internal/families/yandex"
@@ -32,7 +33,7 @@ import (
 )
 
 // version is stamped at build time with -ldflags "-X main.version=…".
-var version = "1.0.0"
+var version = "1.0.1"
 
 func main() {
 	probe := flag.Bool("healthcheck", false, "probe the local listener and exit")
@@ -91,6 +92,7 @@ func register() {
 	registry.Register(turnstile.Solver{})
 	registry.Register(clearance.Solver{})
 	registry.Register(image.Solver{})
+	registry.Register(owncaptcha.Solver{})
 
 	// Type spellings recovered from the previous API surface and from public
 	// integrations, so an existing caller keeps working unchanged.

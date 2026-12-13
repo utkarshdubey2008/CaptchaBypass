@@ -49,7 +49,7 @@ echo "==> vision sidecar"
 
 echo "==> service"
 cd "$ROOT"
-CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=1.0.0" \
+CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=1.0.1" \
   -o bin/captchabypass ./cmd/captchabypass
 
 cat <<EOF

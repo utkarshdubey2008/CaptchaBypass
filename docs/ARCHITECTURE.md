@@ -9,7 +9,7 @@ meter that sequence.
 ```
               ┌──────────────────────────────────────────────────────┐
  caller  ──► │ cmd/captchabypass                                    │
-              │   config.Load()   registry.Register(10 families)      │
+              │   config.Load()   registry.Register(11 families)      │
               └───────────────────────┬──────────────────────────────┘
                                       │
               ┌───────────────────────▼──────────────────────────────┐
@@ -97,6 +97,13 @@ The image family asks `ocr` first and compares its reading against tesseract,
 driven with a generated PNG per candidate. Five preprocessing variants and four
 segmentation modes are scored, then glyph segmentation takes over if the
 whole-word sweep is weak.
+
+The shapes family is the one path that touches no sidecar at all. Hue bands
+isolate a colour, morphology settles the blobs, contour geometry promotes each
+one to triangle, circle or square, and the digit inside the shape is cropped,
+normalised to 20×28 and read by an SVM whose support vectors ship as a 116 KiB
+embedded asset. Everything — masks, kernels, resampling, the classifier — is
+Go.
 
 The interactive paths are plain Go: `internal/browser` is a CDP client over a
 WebSocket, `internal/families/recaptcha` and `internal/families/hcaptcha` drive
