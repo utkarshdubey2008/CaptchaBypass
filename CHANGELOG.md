@@ -5,6 +5,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Five more fixture images in `scripts/fetch-fixtures.sh`: the grid hint and the
+  four Temu drag pieces. The cache now covers eighteen files, all decoded by
+  `TestExternalFixturesDecode` on a machine that has run the script.
+
 ## [1.0.2] — 2026-12-13
 
 ### Added

@@ -43,6 +43,7 @@ manifest=(
   "canvas_hint.jpg=examples/images/canvas_hint.jpg"
   "grid.jpg=examples/images/grid.jpg"
   "grid_2.jpg=examples/images/grid_2.jpg"
+  "grid_hint.jpg=examples/images/grid_hint.jpg"
   "rotate.jpg=examples/images/rotate.jpg"
   "rotate_2.jpg=examples/images/rotate_2.jpg"
   "rotate_3.jpg=examples/images/rotate_3.jpg"
@@ -50,6 +51,10 @@ manifest=(
   "drag_background.jpeg=examples/resources/drag_and_drop/background.jpeg"
   "drag_piece1.jpeg=examples/resources/drag_and_drop/image1.jpeg"
   "drag_piece2.jpeg=examples/resources/drag_and_drop/image2.jpeg"
+  "temu_body.png=examples/resources/temu/body.png"
+  "temu_part1.png=examples/resources/temu/part1.png"
+  "temu_part2.png=examples/resources/temu/part2.png"
+  "temu_part3.png=examples/resources/temu/part3.png"
 )
 
 mkdir -p "$dest"
