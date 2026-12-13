@@ -94,6 +94,10 @@ func (Solver) Solve(ctx context.Context, req registry.Request) *envelope.Envelop
 	}
 	ua := req.Get("user_agent")
 
+	if visualMode(req) {
+		return solveVisual(ctx, req, page, ua, start)
+	}
+
 	tokenHost := firstNonEmpty(req.Get("token_host"), req.Get("token_base"))
 	if tokenHost == "" {
 		if script := req.Get("challenge_script"); script != "" {

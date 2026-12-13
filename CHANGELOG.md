@@ -5,6 +5,28 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Family coverage table (`internal/coverage`, `docs/COVERAGE.md`) and a
+  `captchabypass -coverage` report. Forty known families, each marked `done`,
+  `partial`, `not-started` or `out-of-scope`, with the open branch named in the
+  note. Two tests hold it in place from both directions: a family that
+  registers without a row fails, and a row that claims work the registry no
+  longer answers fails too.
+- The AWS WAF visual branch now parses its own material instead of reusing the
+  silent branch's view of it. The visual interstitial carries the same
+  `gokuProps` state, but the three fields travel as separate request
+  parameters, so a request with `mode=visual` fetches the page, returns `key`,
+  `iv` and `context` in one staged answer and names any that are missing.
+  No token is invented: the branch ends in a puzzle answer and hands off.
+- `scripts/fetch-fixtures.sh` pulls thirteen public sample images into
+  `testdata/external/`, which is ignored by git. `TestExternalFixturesDecode`
+  runs the real decoder over whatever is cached and skips on a clean checkout,
+  so real JPEG and paletted PNG dimensions reach the decode path without
+  vendoring another vendor's assets.
+
 ## [1.0.1] — 2026-12-13
 
 ### Added

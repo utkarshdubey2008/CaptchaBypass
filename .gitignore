@@ -29,3 +29,6 @@ coverage.out
 !rust/cfsolve/src/bin/
 !rust/cfsolve/src/bin/**
 rust/cfsolve/src/bin/cfbypass.rs
+
+# external sample images, fetched on demand by scripts/fetch-fixtures.sh
+testdata/external/

@@ -215,6 +215,9 @@ Authentication is `X-Api-Key: $CFBYPASS_KEY`; `Authorization: Bearer`,
 | `/healthz`, `/livez` | liveness, public |
 | `/docs` | the API reference |
 
+Which families are answered here, and which are still open:
+[`docs/COVERAGE.md`](docs/COVERAGE.md), or `captchabypass -coverage`.
+
 Common parameters: `sitekey`, `url` (or `host`), `proxy`, `action`, `timeout`.
 Short spellings (`/altcha/pass`, `/frc/pass`, `/waf/pass`, `/h-captcha/pass`, …)
 work as aliases, so a client written against an older API keeps working.
@@ -443,6 +446,7 @@ cmd/captchabypass/        entry point, family registration, healthcheck
 rust/cfsolve/             native Cloudflare engine (vendored, MIT)
 rust/frontend/cfbypass.rs JSON front end copied in at build time
 scripts/build-rust.sh     engine build, --track re-syncs upstream
+scripts/fetch-fixtures.sh sample images into testdata/external, on demand
 internal/api/             routes, middleware, auth, async task table, assets
 internal/engine/          the seam: locate the binary, run it, parse the JSON
 internal/envelope/        the one JSON shape every route returns
@@ -452,9 +456,10 @@ internal/httpx/           uTLS Chrome hello, transport cache, SOCKS5
 internal/families/        one package per family, tests beside them
 internal/browser/         CDP client, page handles, target sessions
 internal/vision/          sidecar calls, model and runtime downloads
+internal/coverage/        family coverage table, checked against the registry
 rust/cfsolve/             Cloudflare engine (vendored, pinned)
 rust/vision/              ONNX sidecar: tiles, CLIP, CTC OCR
-docs/                     API, architecture, deployment, OCR notes
+docs/                     API, architecture, deployment, OCR, coverage
 ```
 
 | Package | Lines | Responsibility |

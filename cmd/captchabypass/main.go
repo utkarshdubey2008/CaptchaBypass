@@ -37,9 +37,14 @@ var version = "1.0.1"
 
 func main() {
 	probe := flag.Bool("healthcheck", false, "probe the local listener and exit")
+	showCoverage := flag.Bool("coverage", false, "print the family coverage table and exit")
 	flag.Parse()
 	if *probe {
 		os.Exit(healthcheck())
+	}
+	if *showCoverage {
+		printCoverage()
+		return
 	}
 
 	cfg := config.Load()
