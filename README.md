@@ -30,6 +30,7 @@ a small ONNX sidecar.
 
 - [What it does](#what-it-does)
 - [Supported families](#supported-families)
+- [With and without a model](#with-and-without-a-model)
 - [How it works](#how-it-works)
 - [Quickstart](#quickstart)
 - [API](#api)
@@ -66,33 +67,236 @@ caller see the refusal. No invented credentials.
 
 ## Supported families
 
-| Family | Status | Typical result |
-|---|---|---|
-| reCAPTCHA v2 · v3 · invisible · enterprise | ✅ live | `token` |
-| hCaptcha · hCaptcha enterprise | ✅ live | `token` / `pass` |
-| ALTCHA | ✅ live | counter `payload`, both challenge versions |
-| Friendly Captcha | ✅ live | `token` |
-| MTCaptcha | ✅ live | `token`, or staged `ct` handle |
-| AWS WAF (challenge + verify branches) | ✅ live | token, or staged input |
-| Cloudflare Turnstile | ✅ live | `token` |
-| Cloudflare clearance | ✅ live | `cf_clearance` + cookie jar |
-| Image captcha | ✅ live | `text` |
-| Coloured-shapes arithmetic | ✅ live | `answer` (sum, or count) |
-| Yandex SmartCaptcha | ⚠️ implemented, no public test key | `failed` on an unknown key |
+Eleven families answer today. The column that matters before you install
+anything is the third one: most of this service is protocol work and needs no
+image model at all.
 
-That is every family the API answers. Turnstile and clearance are
-executed by the native engine in `rust/cfsolve`, which deobfuscates the
-provider's challenge program and runs it against a captured Safari profile.
-Image captchas are read by a CTC model (`cfvision`) and by tesseract after a
-five-variant preprocessing sweep; the two readings are compared against the
-caller's alphabet and length. reCAPTCHA and hCaptcha grids and canvases are
-classified by the same sidecar when a widget refuses the protocol path.
+| Family | Route | Image model? | Typical result |
+|---|---|---|---|
+| reCAPTCHA v2 · v3 · invisible · enterprise | `/solve/recaptcha/pass` | only if the widget demands a grid | `token` |
+| hCaptcha · enterprise | `/solve/hcaptcha/pass` | only if the widget demands a canvas | `token` / `pass` |
+| ALTCHA, both challenge versions | `/solve/altcha/pass` | no | counter `payload` |
+| Friendly Captcha | `/solve/friendlycaptcha/pass` | no | `token` |
+| MTCaptcha | `/solve/mtcaptcha/pass` | only for its text gate, which is open | staged `ct` + `image_base64` |
+| AWS WAF | `/solve/awswaf/pass` | no | `token`, or staged input |
+| Cloudflare Turnstile | `/solve/turnstile/pass` | no (native engine) | `token` |
+| Cloudflare clearance | `/solve/clearance/pass` | no (native engine) | `cf_clearance` + cookies |
+| Image captcha | `/solve/captcha/pass` | tesseract, or the CTC reader | `text` |
+| Coloured-shapes arithmetic | `/solve/shapes` | no (embedded SVM) | `answer` |
+| Yandex SmartCaptcha | `/solve/yandex/pass` | no | `token`, or an honest failure |
 
-Coloured-shapes captchas never leave the process: hue gating isolates each
-colour, contour geometry sorts every blob into a triangle, circle or square,
-the digit inside the shape is cropped and normalised, and a one-vs-one SVM over
-618 features reads it. The question decides whether the reading is summed or
-counted.
+<details>
+<summary><b>reCAPTCHA</b> — <code>/solve/recaptcha/pass</code></summary>
+
+- **Spellings:** `recaptcha`, `recaptcha2`, `recaptcha3`, `recaptcha_v2`,
+  `recaptcha_v3`, `recaptcha_invisible`, `recaptcha_enterprise`.
+- **Send:** `sitekey`, `url`, and for v3 `action` (default `submit`).
+  `mode=recaptcha_v3` selects the score flow.
+- **Without a model:** the protocol path is two requests — a session on
+  `anchor`, then `reload` with a hand-built protobuf body. That is enough for
+  every variant that does not show tiles; the returned token verified against
+  Google's own `siteverify` during the test sweep.
+- **With a model:** when the provider answers the reload with a proof demand
+  instead, the family rasterises the widget in headless Chromium, reads the
+  tiles with the vision sidecar and answers them. That path costs a browser
+  (~1.5 GB transient) and a 20 MB tile model.
+- **Measured:** 0.29 s wall for a checkbox, 0.23 s for v3.
+- **Note:** `browser=false` disables the interactive fallback, so a proof
+  demand comes back as `challenge_required` instead of a Chromium launch.
+
+</details>
+
+<details>
+<summary><b>hCaptcha</b> — <code>/solve/hcaptcha/pass</code></summary>
+
+- **Spellings:** `hcaptcha`, `h-captcha`, `hcaptcha_enterprise`.
+- **Send:** `sitekey`, `url`, optional `rqdata`.
+- **Without a model:** an encrypted challenge is requested and answered
+  directly, which returns the pass token — 36 characters, the shape hCaptcha
+  issues when it is satisfied. Verified against `api.hcaptcha.com/siteverify`
+  during the sweep (`success: true`).
+- **With a model:** a canvas prompt (the "pick the animal" pair) needs the CLIP
+  pair in the sidecar, around 210 MB, plus Chromium.
+- **Measured:** 0.13 s wall for the direct path.
+- **Also:** `/solve/hcaptcha/info` returns sitekey configuration without
+  solving anything.
+
+</details>
+
+<details>
+<summary><b>ALTCHA</b> — <code>/solve/altcha/pass</code>, both versions</summary>
+
+- **Send:** `challenge` (the JSON the page received, bare or base64),
+  `challenge_url` (the site's own endpoint), or let the page's challenge arrive
+  in the body.
+- **Version one** publishes a digest of `salt+counter`; the solver scans
+  counters until the digest matches.
+- **Version two** publishes a parameter block instead — nonce, salt, cost, key
+  length, key prefix — and the answer is the counter whose PBKDF2 key starts
+  with that prefix. The parameter block is echoed back byte for byte, because
+  the site signs its exact form.
+- **Tuning:** `workers` (scan threads, capped at 16), `maxnumber` (counter
+  ceiling).
+- **Measured:** ~410 000 counters/s on 8 vCPU at `cost=10`, `keyLength=32`, so
+  a half-million-counter block lands in ~1.2 s.
+- **No shared endpoint.** Every site mints its own challenge, so this family is
+  always pointed at `challenge_url` or fed the object.
+
+</details>
+
+<details>
+<summary><b>Friendly Captcha</b> — <code>/solve/friendlycaptcha/pass</code></summary>
+
+- **Send:** `sitekey` (or a ready-made `puzzle`), optional `endpoint`.
+- **How:** the puzzle is fetched from the widget's own API, then blocks are
+  mined in parallel until the difficulty target is met.
+- **Cost:** genuinely CPU-bound — 45 blocks at difficulty 158 took ~1.9 s on
+  8 vCPU, ~2.5 s in the benchmark run, ~5 s on 4 cores, ~9 s on 2.
+- **Tuning:** `workers`, capped by `FC_WORKERS`.
+
+</details>
+
+<details>
+<summary><b>MTCaptcha</b> — <code>/solve/mtcaptcha/pass</code> (partial)</summary>
+
+- **Send:** `sitekey`, `url`. Demo pair:
+  `MTPublic-KzqLY1cKH` on `https://2captcha.com/demo/mtcaptcha`.
+- **What is exact:** the challenge exchange and the fold proof-of-work. The
+  fold was reversed from the live widget bundle and checked byte-exact against
+  it — wrong alphabet and wrong per-sitekey `tsh` were the two real bugs, not
+  the arithmetic. A request with the correct fold answer passes the first gate.
+- **What is open:** the 4–7 character image text. The widget will not issue a
+  token without it, and there is no protocol shortcut — brute-forcing six
+  characters is ~5.7e10 attempts. The family therefore returns
+  `challenge_required` with the real `ct`, the `image_base64` and the gate map,
+  which is honest about where it stops.
+- **Status:** `partial` in the coverage table.
+
+</details>
+
+<details>
+<summary><b>AWS WAF</b> — <code>/solve/awswaf/pass</code></summary>
+
+- **Send:** `url`, or `host` plus `region` for the token host.
+- **Silent branch:** the interstitial's `gokuProps` state is parsed and the
+  challenge program is answered, which mints an `aws-waf-token`.
+- **Visual branch:** `mode=visual` returns the three parameters the captcha
+  endpoint wants — `key`, `iv`, `context` — as one staged answer and names any
+  that the page did not carry. No token is invented; the branch hands off.
+- **Live state:** a real page (redfin.com) staged a 622-character input with
+  `needs: [signals, checksum, solution_data]`. The visual branch has not been
+  found live yet, which is why the table says `partial`.
+
+</details>
+
+<details>
+<summary><b>Cloudflare Turnstile</b> — <code>/solve/turnstile/pass</code></summary>
+
+- **Send:** `sitekey`, `url`, optional `cdata` and `action`.
+- **How:** the native engine in `rust/cfsolve` deobfuscates the challenge
+  program and runs it against a captured Safari profile. Nothing is rendered.
+- **Measured:** 6.8 s wall, 752-character token, verified with Cloudflare's
+  `siteverify` (`success: true`).
+- **Note:** the engine is the same binary that answers clearance, so installing
+  one installs both.
+
+</details>
+
+<details>
+<summary><b>Cloudflare clearance</b> — <code>/solve/clearance/pass</code></summary>
+
+- **Send:** `url` of the protected page, optional `proxy`.
+- **Returns:** `cf_clearance` plus the cookie jar from the same exchange, and
+  the user agent it was issued to.
+- **Important:** the cookie is bound to that user agent and to the exit IP.
+  Replay it with the `user_agent` field from the response, from the same egress.
+- **Measured:** 11.8 s wall; the cookie replayed cleanly (HTTP 200, no
+  interstitial) during the sweep.
+- **Note:** an origin that answers without a challenge returns
+  `not_challenged` rather than a fake cookie.
+
+</details>
+
+<details>
+<summary><b>Image captcha</b> — <code>/solve/captcha/pass</code></summary>
+
+- **Send:** `image_base64`, `image_url`, or a raw body; optionally `length`
+  and `whitelist` so a reading outside the expected alphabet is rejected.
+- **Readers:** tesseract after a five-variant preprocessing sweep, and the CTC
+  reader in `cfvision` when it is built. They are compared, not blended: an
+  in-alphabet CTC reading at ≥ 50 % confidence wins outright, otherwise exact
+  length, longest reading and confidence decide.
+- **No model at all?** Then tesseract alone. It is the weakest link in the
+  project on distorted text — see [`docs/OCR.md`](docs/OCR.md) for the measured
+  numbers and the retry math before you size anything.
+- **Engine choice:** `engine=ddddocr` or `engine=tesseract`.
+
+</details>
+
+<details>
+<summary><b>Coloured-shapes arithmetic</b> — <code>/solve/shapes</code></summary>
+
+- **Send:** `question` (or `q`), plus the raster.
+- **How:** hue gating isolates a colour, morphology settles the blobs, contour
+  geometry sorts each into a triangle, circle or square, and the digit inside
+  is cropped, normalised to 20×28 and read by a one-vs-one SVM over 618
+  features whose support vectors ship as a 116 KiB asset.
+- **No image model, no download, no cgo.** The SVM is a linear classifier
+  exported from sklearn; nothing is inferred by a neural network.
+- **Returns:** `answer`, `operation`, `colour`, `shape`, `detail`, `reads`, and
+  a `candidates` neighbour ladder for verifiers that allow re-submission.
+
+</details>
+
+<details>
+<summary><b>Yandex SmartCaptcha</b> — <code>/solve/yandex/pass</code></summary>
+
+- **Send:** `sitekey`, `url`.
+- **State:** implemented and honest. There is no public test key that answers
+  outside Yandex's own widget origin, so the response on an unknown key is
+  `failed` with the provider's real status, not a guessed token.
+- **PoW:** when the check response carries a `pow` block, it is solved and
+  returned in `detail` alongside the challenge.
+
+</details>
+
+The wider checklist — every family this service knows about, including the 29
+it does not answer — is [`docs/COVERAGE.md`](docs/COVERAGE.md), or
+`captchabypass -coverage`. Two tests keep it honest in both directions.
+
+## With and without a model
+
+Two install profiles, and the difference is smaller than the name suggests.
+
+**Profile A — no image model.** Go binary alone, plus tesseract if you want
+OCR. Everything in the table above marked *no* runs end to end: reCAPTCHA and
+hCaptcha token paths, ALTCHA, Friendly, AWS WAF, Turnstile, clearance, and
+shapes. One honest exception sits in that column too — MTCaptcha gets through
+its fold gate and stops at the text gate, because that is where the widget
+stops issuing tokens. Idle footprint ~64 MB; the token families are network
+round trips, and the proof-of-work ones cost CPU in bursts.
+
+**Profile B — with the vision sidecar.** Adds `cfvision` and, when a widget
+demands it, Chromium. That buys exactly two things: answering reCAPTCHA grids
+and hCaptcha canvases when the protocol path is refused, and the CTC reading
+on top of tesseract for `/solve/captcha`.
+
+Realistic sizing, measured on this host rather than guessed:
+
+| What you want | Install | RAM while working | Honest expectation |
+|---|---|---|---|
+| Mint tokens for token families at low volume | Profile A | 64 MB idle, ~128 MB under load | The strongest path in the project; 0.1–0.3 s per solve |
+| Cloudflare cookies / Turnstile | Profile A + `cfbypass` | ~150 MB | Works, but 7–12 s each and bound to one exit IP |
+| OCR text captchas | Profile A + tesseract | ~250 MB | Modest accuracy on distorted text; read `docs/OCR.md` before betting on it |
+| reCAPTCHA/hCaptcha that always show images | Profile B | ~900 MB–1.5 GB transient | Works, but a browser per solve and the slowest path here |
+| MTCaptcha tokens | — | — | Not possible without solving its image text; no model fixes that in this design |
+
+My recommendation, and it is the boring one: **start on Profile A.** Add
+tesseract only if your target actually issues text captchas, and add the sidecar
+only after you have measured that the protocol path is being refused. Most
+deployments never need Chromium, and carrying it costs more in memory and
+latency than it returns. One rule of thumb that held throughout testing:
+proxy quality and exit reputation move solve rates more than any model choice.
 
 ## How it works
 

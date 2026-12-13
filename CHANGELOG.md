@@ -7,6 +7,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+
+- README's family section is now a status table plus one collapsible block per
+  family: what to send, what comes back, what it costs, and whether it needs an
+  image model. A new "With and without a model" section states both install
+  profiles, the measured footprint of each, and which one to start with.
+
 ### Added
 
 - Five more fixture images in `scripts/fetch-fixtures.sh`: the grid hint and the
