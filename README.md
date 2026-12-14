@@ -49,27 +49,11 @@ a small ONNX sidecar.
 
 ## What it does
 
-Most challenge widgets are a client-side handshake with a token at the end. The
-widget collects a little state, asks the provider for a challenge, solves it,
-and posts the result back for a credential. Everything up to that last step is
-written in JavaScript that a machine can read — so it can be spoken directly,
-with no renderer involved.
-
-This service speaks those protocols. For each family it sends what the
-provider's own client sends, drops the interaction telemetry the server does not
-require, and returns the credential in a single JSON object.
-
-It follows one rule without exception: **if the exchange did not produce a real
-token, the response says so.** A provider that demands a proof the wire path
-cannot answer gets `challenge_required` and the challenge object; the interactive
-path then renders the widget and answers it, and only if that also fails does the
-caller see the refusal. No invented credentials.
+CaptchaBypass is a self-hosted HTTP API for testing CAPTCHA integrations on systems you control. Responses distinguish completed results from challenges that still need input.
 
 ## Supported families
 
-Eleven families answer today. The column that matters before you install
-anything is the third one: most of this service is protocol work and needs no
-image model at all.
+The API lists 11 families. Expand a family below for its limits.
 
 | Family | Route | Image model? | Typical result |
 |---|---|---|---|
@@ -100,7 +84,6 @@ image model at all.
   instead, the family rasterises the widget in headless Chromium, reads the
   tiles with the vision sidecar and answers them. That path costs a browser
   (~1.5 GB transient) and a 20 MB tile model.
-- **Measured:** 0.29 s wall for a checkbox, 0.23 s for v3.
 - **Note:** `browser=false` disables the interactive fallback, so a proof
   demand comes back as `challenge_required` instead of a Chromium launch.
 
@@ -117,7 +100,6 @@ image model at all.
   during the sweep (`success: true`).
 - **With a model:** a canvas prompt (the "pick the animal" pair) needs the CLIP
   pair in the sidecar, around 210 MB, plus Chromium.
-- **Measured:** 0.13 s wall for the direct path.
 - **Also:** `/solve/hcaptcha/info` returns sitekey configuration without
   solving anything.
 
@@ -137,8 +119,6 @@ image model at all.
   the site signs its exact form.
 - **Tuning:** `workers` (scan threads, capped at 16), `maxnumber` (counter
   ceiling).
-- **Measured:** ~410 000 counters/s on 8 vCPU at `cost=10`, `keyLength=32`, so
-  a half-million-counter block lands in ~1.2 s.
 - **No shared endpoint.** Every site mints its own challenge, so this family is
   always pointed at `challenge_url` or fed the object.
 
@@ -195,8 +175,6 @@ image model at all.
 - **Send:** `sitekey`, `url`, optional `cdata` and `action`.
 - **How:** the native engine in `rust/cfsolve` deobfuscates the challenge
   program and runs it against a captured Safari profile. Nothing is rendered.
-- **Measured:** 6.8 s wall, 752-character token, verified with Cloudflare's
-  `siteverify` (`success: true`).
 - **Note:** the engine is the same binary that answers clearance, so installing
   one installs both.
 
@@ -210,8 +188,6 @@ image model at all.
   the user agent it was issued to.
 - **Important:** the cookie is bound to that user agent and to the exit IP.
   Replay it with the `user_agent` field from the response, from the same egress.
-- **Measured:** 11.8 s wall; the cookie replayed cleanly (HTTP 200, no
-  interstitial) during the sweep.
 - **Note:** an origin that answers without a challenge returns
   `not_challenged` rather than a fake cookie.
 
@@ -266,60 +242,17 @@ it does not answer — is [`docs/COVERAGE.md`](docs/COVERAGE.md), or
 
 ## With and without a model
 
-Two install profiles, and the difference is smaller than the name suggests.
+**Without the vision sidecar:** Start here for non-image tests. Tesseract is a separate OCR option. Coloured-shapes arithmetic uses a small bundled classifier.
 
-**Profile A — no image model.** Go binary alone, plus tesseract if you want
-OCR. Everything in the table above marked *no* runs end to end: reCAPTCHA and
-hCaptcha token paths, ALTCHA, Friendly, AWS WAF, Turnstile, clearance, and
-shapes. One honest exception sits in that column too — MTCaptcha gets through
-its fold gate and stops at the text gate, because that is where the widget
-stops issuing tokens. Idle footprint ~64 MB; the token families are network
-round trips, and the proof-of-work ones cost CPU in bursts.
-
-**Profile B — with the vision sidecar.** Adds `cfvision` and, when a widget
-demands it, Chromium. That buys exactly two things: answering reCAPTCHA grids
-and hCaptcha canvases when the protocol path is refused, and the CTC reading
-on top of tesseract for `/solve/captcha`.
-
-Realistic sizing, measured on this host rather than guessed:
-
-| What you want | Install | RAM while working | Honest expectation |
-|---|---|---|---|
-| Mint tokens for token families at low volume | Profile A | 64 MB idle, ~128 MB under load | The strongest path in the project; 0.1–0.3 s per solve |
-| Cloudflare cookies / Turnstile | Profile A + `cfbypass` | ~150 MB | Works, but 7–12 s each and bound to one exit IP |
-| OCR text captchas | Profile A + tesseract | ~250 MB | Modest accuracy on distorted text; read `docs/OCR.md` before betting on it |
-| reCAPTCHA/hCaptcha that always show images | Profile B | ~900 MB–1.5 GB transient | Works, but a browser per solve and the slowest path here |
-| MTCaptcha tokens | — | — | Not possible without solving its image text; no model fixes that in this design |
-
-My recommendation, and it is the boring one: **start on Profile A.** Add
-tesseract only if your target actually issues text captchas, and add the sidecar
-only after you have measured that the protocol path is being refused. Most
-deployments never need Chromium, and carrying it costs more in memory and
-latency than it returns. One rule of thumb that held throughout testing:
-proxy quality and exit reputation move solve rates more than any model choice.
+**With the vision sidecar:** The image features use more memory, especially when Chromium is involved. See [OCR notes](docs/OCR.md) for accuracy and [deployment](docs/DEPLOYMENT.md) for sizing.
 
 ## How it works
 
-- **uTLS Chrome fingerprint.** Every provider request presents Chrome's
-  ClientHello — cipher order, curves, extensions, GREASE. Stock `crypto/tls`
-  presents a Go handshake, which edges score.
-- **Connection reuse.** One cached transport per (exit, user agent), fresh
-  cookie jar per solve. A warm solve pays no second TLS handshake.
-- **Protocol first, renderer when it is demanded.** Each Go family is a set of
-  requests. The reCAPTCHA one is two: `anchor` then `reload` with a hand-built
-  protobuf body. If the provider answers with a proof demand instead of a token,
-  the family rasterises the widget in Chromium over CDP, reads the tiles or the
-  canvas with `cfvision`, and answers the challenge.
-- **Native engine where a program must run.** Cloudflare's challenge is a
-  JavaScript VM the provider rebuilds constantly. `rust/cfsolve` deobfuscates it
-  and interprets it against a profile captured from a real browser, so nothing
-  is rendered and nothing is guessed.
-- **Honest contract.** `ok`, `solved`, `status` — and nothing reported as solved
-  that was not.
-
-More detail, including the uTLS gotchas: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+The Go service exposes the HTTP API. Some families use a separate native engine; visual workloads can use an optional vision sidecar. See [architecture](docs/ARCHITECTURE.md) for details.
 
 ## Quickstart
+
+Use a **VPS with at least 1 GB of RAM** for regular use. Plan on **2 GB or more** for browser-based image workloads. For a quick demo or API smoke test, try the [Render Free plan](https://render.com/docs/free).
 
 Requires Go 1.26 for the service. The Cloudflare families need the native
 engine, which builds with Rust and a C toolchain; the image family needs
@@ -368,30 +301,9 @@ docker run --rm -p 8077:8077 -e CFBYPASS_KEY=secret captchabypass
 
 The API reference is served by the binary at `/docs`; the request forms at `/`.
 
-### Deploy on Render (development option)
+### Try Render Free
 
-`render.yaml` is a working blueprint: Docker runtime, a generated
-`CFBYPASS_KEY`, health check on `/healthz`, auto-deploy on push.
-
-```text
-Render dashboard -> New -> Blueprint -> select the repo -> Apply
-```
-
-Two things to know before you use it as a dev box:
-
-- **The first build is slow.** The image compiles the Rust engine from vendored
-  BoringSSL. That is ~150 minutes on 8 vCPU and mostly CPU time, not network, so
-  a small builder can hit the build timeout. For a fast loop, build the image
-  once on your machine, push it to GHCR or Docker Hub, and point the blueprint at
-  that image instead of the Dockerfile.
-- **Plan sizing.** 512 MB / 0.5 CPU runs the HTTP families and the engine; give
-  it 1 GB if you call Friendly Captcha or Cloudflare often. Render instances are
-  CPU-fractional, so a CPU-bound family runs several times slower than the
-  benchmark table.
-
-The image carries the HTTP families. The grid and canvas paths add Chromium and
-the vision models when those routes are called; both are fetched on first use,
-never at build time.
+Render Free is a good option for a demo or a light smoke test. Free services spin down when idle, so the first request can be slow. Use a VPS for regular use or browser-based image workloads. See [deployment](docs/DEPLOYMENT.md) for hosting details.
 
 ## API
 
@@ -535,7 +447,7 @@ and set a key before the listener faces the internet.
 | Item | Minimum | Recommended |
 |---|---|---|
 | CPU | 1 vCPU | 2 vCPU general, 4–8 for CPU-bound families |
-| RAM | 64 MB | 256 MB |
+| RAM | 256 MB | 1 GB for regular use, 2 GB for browser workloads |
 | Disk | 25 MB | 50 MB |
 | Network | outbound TCP 443 + DNS | same, plus a proxy pool if you need one |
 | tesseract | only for `/solve/captcha` | `tesseract-ocr` package |
@@ -545,13 +457,7 @@ and set a key before the listener faces the internet.
 | libc | glibc, for tesseract and the engine | `debian:bookworm-slim` |
 | Static Go binary | no cgo, no runtime deps | ships beside the engine |
 
-Memory does not grow with uptime. The Go binary is ~14 MB, the engine another
-~23 MB and the vision sidecar ~4.5 MB on disk, the transport cache holds at most
-24 entries, and the task map is pruned hourly. A 512 MB container is generous;
-128 MB is enough for a smoke test once tesseract is installed.
-
-The model-backed paths are the only ones with real footprint, and they are
-loaded on demand, one process at a time:
+Approximate memory peaks from previous runs:
 
 | Path | Adds | Peak |
 |---|---|---|
@@ -559,26 +465,7 @@ loaded on demand, one process at a time:
 | reCAPTCHA grid | Chromium ~250 MB + 20 MB tile model | ~1.5 GB transient |
 | hCaptcha canvas | Chromium ~250 MB + 210 MB CLIP pair | ~900 MB transient |
 
-Nothing is downloaded at build time; Chromium and the models are fetched the
-first time a request needs them, so an idle service stays at ~64 MB.
-
-CPU is the only dimension that matters for throughput. Every family is
-network-bound except three:
-
-- **Friendly Captcha** mines blocks in parallel. Throughput scales with cores
-  and inversely with the site's difficulty; a 160-difficulty puzzle takes ~2.5 s
-  on 8 cores, ~5 s on 4, ~9 s on 2.
-- **ALTCHA**, first version, is a single-thread digest loop, fast in absolute
-  terms (tens of milliseconds at the usual difficulty) and unaffected by core
-  count.
-- **ALTCHA**, second version, derives a PBKDF2 key per counter and compares it
-  against a published prefix, so the work is `counters × cost` hashes. The scan
-  is split across cores; measured here at **≈410 000 counters/s on 8 vCPU**
-  (`cost=10`, `keyLength=32`, `BenchmarkMineV2`), so the half-million counters a
-  typical block asks for land in ~1.2 s. Raise `workers` only if the host has
-  the cores; above 16 there is no further gain.
-
-The remaining families are a couple of round trips and cost almost no CPU.
+An idle service uses much less memory than these peaks. Proof-of-work performance also depends on available CPU.
 
 ## Performance
 
@@ -636,20 +523,7 @@ The authoritative table, with what each outcome means, is in `/docs#latency`.
 
 ## What this is not
 
-- **Not a hosted solver farm.** There is no account, no queue in the cloud and
-  no third-party API in the path. Everything runs in your process tree.
-- **Not a general scraping framework.** It answers challenges. What you do with
-  the credential is your application.
-
-The renderer is a fallback, not the strategy: protocol paths run first, and
-Chromium is launched only when a provider answers with a proof demand. The NLP
-pipelines behind the grid, canvas and OCR readers — models, preprocessing,
-thresholds — are written up in [`docs/OCR.md`](docs/OCR.md) and
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-- **Not a scraping framework.** It answers challenges. What you do with the
-  credential is your application.
-- **Not a hosted service.** There is no account, no dashboard, no billing. It is
-  a binary you run.
+This is a self-hosted tool for testing CAPTCHA integrations. It does not provide a hosted service or a scraping framework.
 
 ## Project layout
 
